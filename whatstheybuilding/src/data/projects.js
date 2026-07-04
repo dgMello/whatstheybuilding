@@ -1,0 +1,171 @@
+// ---------------------------------------------------------------------------
+// PROJECT DATA — Woburn, MA
+// Compiled from: City of Woburn engineering page, FY24–FY28 Capital
+// Improvement Plan, FY27 capital budget, MassDOT project listings.
+//
+// This file is the "database" for the MVP. Update it weekly by hand, or
+// replace it with the Airtable fetch in src/lib/api.js when ready.
+// ---------------------------------------------------------------------------
+
+export const PHASES = ["Planning", "Design", "Construction", "Complete"];
+export const PHASE_COLORS = ["#8A8F98", "#2B5D8C", "#E8630A", "#1F7A5C"];
+export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & Climate"];
+
+// Approximate positions on the stylized Woburn map (SVG viewBox 0 0 360 420).
+// When migrating to Mapbox, replace with real lat/lng per project.
+export const COORDS = {
+  1: { x: 180, y: 117 },
+  2: { x: 322, y: 117 },
+  3: { x: 46, y: 282 },
+  4: { x: 222, y: 62 },
+  5: { x: 66, y: 312 },
+  6: { x: 146, y: 300 },
+  7: { x: 202, y: 92 },
+  8: { x: 196, y: 232 },
+  9: { x: 166, y: 252 },
+  10: { x: 222, y: 244 },
+};
+
+export const PROJECTS = [
+  {
+    id: 1,
+    name: "PFAS Water Treatment Plant Upgrade",
+    agency: "City DPW",
+    category: "Water & Sewer",
+    phase: 2,
+    cost: "$22,000,000",
+    location: "Water Treatment Plant",
+    plain:
+      "The city's biggest project: rebuilding the water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Site work began March 2025 after the construction contract was awarded.",
+    updates: [
+      { date: "Mar 2025", sort: 20250301, text: "Construction contract awarded; site work begins" },
+      { date: "2024", sort: 20240601, text: "$2M in ARPA funds appropriated for design" },
+    ],
+    funding: "Water/sewer debt + ARPA funds",
+  },
+  {
+    id: 2,
+    name: "I-95 Northbound Lane Expansion",
+    agency: "MassDOT",
+    category: "Roads & Bridges",
+    phase: 0,
+    cost: "TBD",
+    location: "I-95 between I-93 interchange and North Ave (Wakefield) exit",
+    plain:
+      "A state project to add a northbound travel lane on I-95. Still in early planning — no construction date yet, but expect long-term highway work when it starts.",
+    updates: [{ date: "2026", sort: 20260101, text: "Project in planning stages at MassDOT" }],
+    funding: "State (MassDOT)",
+  },
+  {
+    id: 3,
+    name: "Bedford Rd / Cambridge Rd Traffic Signal",
+    agency: "MassDOT",
+    category: "Roads & Bridges",
+    phase: 1,
+    cost: "State TIP funded",
+    location: "Bedford Rd & Cambridge Rd intersection",
+    plain:
+      "A new traffic signal and intersection improvements at Bedford and Cambridge Roads. Design is progressing toward the 75% milestone under the state Transportation Improvement Plan.",
+    updates: [{ date: "2026", sort: 20260201, text: "Progressing toward 75% design" }],
+    funding: "State TIP",
+  },
+  {
+    id: 4,
+    name: "New Boston Street Bridge",
+    agency: "City Engineering",
+    category: "Roads & Bridges",
+    phase: 2,
+    cost: "$238,000 (FY27 phase)",
+    location: "New Boston St, North Woburn",
+    plain:
+      "Continued work around the New Boston Street bridge site, reconnecting a key industrial-area route. The FY27 capital budget adds $238K for ongoing site work.",
+    updates: [
+      { date: "Jun 2026", sort: 20260615, text: "FY27 capital budget approves $238K for continued work" },
+    ],
+    funding: "City capital budget",
+  },
+  {
+    id: 5,
+    name: "Shaker Glen Environmental Park",
+    agency: "City Engineering",
+    category: "Parks & Climate",
+    phase: 1,
+    cost: "$2,000,000 (construction grant)",
+    location: "Shaker Glen area",
+    plain:
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park. Currently in design and permitting, with a 60% conceptual plan and alternatives on the table.",
+    updates: [
+      { date: "2026", sort: 20260110, text: "In design and permitting; 60% conceptual plan" },
+      { date: "Apr 2024", sort: 20240401, text: "Public meeting held; preliminary concepts shared" },
+    ],
+    funding: "$236K design grant + $2M construction grant",
+  },
+  {
+    id: 6,
+    name: "Horn Pond Fish Ladder",
+    agency: "City Engineering",
+    category: "Parks & Climate",
+    phase: 1,
+    cost: "$900,000",
+    location: "Horn Pond",
+    plain:
+      "A fish ladder at Horn Pond so migrating fish like herring can pass the dam — part of the city's climate-resiliency work. Design funded by a $183K grant; $900K secured for construction.",
+    updates: [{ date: "FY24", sort: 20240201, text: "Design phase funded; construction grant secured" }],
+    funding: "State grants",
+  },
+  {
+    id: 7,
+    name: "North Woburn Trunk Sewer Rehab",
+    agency: "City DPW",
+    category: "Water & Sewer",
+    phase: 2,
+    cost: "$4,000,000",
+    location: "North Woburn",
+    plain:
+      "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year.",
+    updates: [
+      { date: "FY25", sort: 20250101, text: "Construction phase begins (~$4M)" },
+      { date: "FY24", sort: 20240115, text: "$555K design work completed" },
+    ],
+    funding: "MWRA grants + interest-free loans",
+  },
+  {
+    id: 8,
+    name: "FY27 Street Paving & Sidewalks",
+    agency: "City DPW",
+    category: "Roads & Bridges",
+    phase: 2,
+    cost: "$1,920,000",
+    location: "Citywide",
+    plain:
+      "This year's road repaving and sidewalk replacement program: $1.67M in state Chapter 90 money plus $250K in city funds, with another $50K for ADA-compliant curb ramps.",
+    updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
+    funding: "Chapter 90 (state) + city free cash",
+  },
+  {
+    id: 9,
+    name: "Stormwater MS4 Compliance Work",
+    agency: "City Engineering",
+    category: "Water & Sewer",
+    phase: 2,
+    cost: "Ongoing",
+    location: "Citywide",
+    plain:
+      "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. Field work resumes Spring 2026.",
+    updates: [{ date: "Spring 2026", sort: 20260401, text: "Work resumes after winter pause" }],
+    funding: "City operating + capital funds",
+  },
+  {
+    id: 10,
+    name: "Green Street Pool & Splash Park",
+    agency: "City Recreation",
+    category: "Parks & Climate",
+    phase: 1,
+    cost: "Multi-source",
+    location: "Green St pool facility",
+    plain:
+      "Upgrades at the Green Street pool: a new splash park and bathroom improvements, part of a wider recreation package that also touches Ferullo Field and Woburn Center's pocket park.",
+    updates: [{ date: "2025", sort: 20250601, text: "Funded in 5-year capital improvement plan" }],
+    funding: "Capital improvement plan",
+  },
+];
