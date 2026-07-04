@@ -1,0 +1,227 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Woburn Works (whatstheybuilding) — full MVP infrastructure.
+  Amplify Hosting (app + main branch + woburnworks.com domain) and a Lambda
+  Function URL that handles email subscriptions (proxied to Buttondown) and
+  resident feedback submissions (logged to CloudWatch).
+
+# ---------------------------------------------------------------------------
+# Deploy:
+#   aws cloudformation deploy \
+#     --template-file infra/template.yaml \
+#     --stack-name woburn-works \
+#     --capabilities CAPABILITY_IAM \
+#     --parameter-overrides \
+#         GitHubAccessToken=ghp_xxx \
+#         ButtondownApiKey=xxx
+#
+# Notes:
+# - GitHubAccessToken needs repo scope (classic PAT) so Amplify can read the
+#   repo and set up the webhook. Alternatively, create the Amplify app once in
+#   the console via the GitHub App flow and remove AmplifyApp from this stack.
+# - After the first deploy, Amplify's domain association will show DNS records
+#   to create. If woburnworks.com's DNS is hosted in Route 53 in this same
+#   account, validation and wiring happen automatically.
+# ---------------------------------------------------------------------------
+
+Parameters:
+  GitHubRepoUrl:
+    Type: String
+    Default: https://github.com/dgMello/whatstheybuilding
+    Description: GitHub repository URL
+  GitHubAccessToken:
+    Type: String
+    NoEcho: true
+    Description: GitHub personal access token with repo scope (used by Amplify)
+  DomainName:
+    Type: String
+    Default: woburnworks.com
+    Description: Custom domain for the app
+  ButtondownApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Buttondown API key for the subscribe Lambda (leave blank to wire later)
+
+Conditions:
+  HasButtondownKey: !Not [!Equals [!Ref ButtondownApiKey, ""]]
+
+Resources:
+  # ----------------------------------------------------------------- Route 53
+  HostedZone:
+    Type: AWS::Route53::HostedZone
+    # Retain on stack delete: recreating a zone assigns NEW nameservers, which
+    # would force another GoDaddy nameserver update and DNS downtime.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Ref DomainName
+      HostedZoneConfig:
+        Comment: Woburn Works — DNS (registration stays at GoDaddy)
+
+  # ------------------------------------------------------------------ Amplify
+  AmplifyApp:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: woburn-works
+      Repository: !Ref GitHubRepoUrl
+      AccessToken: !Ref GitHubAccessToken
+      Platform: WEB
+      # Build settings come from amplify.yml in the repo.
+      CustomRules:
+        # SPA rewrite: serve index.html for any path that isn't a real file
+        - Source: "</^[^.]+$|\\.(?!(css|gif|ico|jpg|jpeg|js|png|txt|svg|webp|woff|woff2|ttf|map|json)$)([^.]+$)/>"
+          Target: /index.html
+          Status: "200"
+      Tags:
+        - Key: project
+          Value: whatstheybuilding
+
+  AmplifyBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt AmplifyApp.AppId
+      BranchName: main
+      EnableAutoBuild: true
+      Stage: PRODUCTION
+
+  AmplifyDomain:
+    Type: AWS::Amplify::Domain
+    DependsOn:
+      - AmplifyBranch
+      - HostedZone
+    Properties:
+      AppId: !GetAtt AmplifyApp.AppId
+      DomainName: !Ref DomainName
+      EnableAutoSubDomain: false
+      SubDomainSettings:
+        - Prefix: ""      # apex → woburnworks.com
+          BranchName: main
+        - Prefix: www     # www.woburnworks.com
+          BranchName: main
+
+  # ------------------------------------------------------------------- Lambda
+  ApiFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: woburn-works-api
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Role: !GetAtt ApiFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          BUTTONDOWN_API_KEY: !If [HasButtondownKey, !Ref ButtondownApiKey, ""]
+      Code:
+        ZipFile: |
+          // Woburn Works API — handles { type: "subscribe" | "feedback" }
+          exports.handler = async (event) => {
+            const headers = { "Content-Type": "application/json" };
+            let body;
+            try {
+              body = JSON.parse(event.body || "{}");
+            } catch {
+              return { statusCode: 400, headers, body: JSON.stringify({ error: "Invalid JSON" }) };
+            }
+
+            const type = body.type || "subscribe";
+
+            if (type === "feedback") {
+              // MVP: log to CloudWatch. Read submissions in the Lambda's log group.
+              console.log("FEEDBACK", JSON.stringify({
+                name: (body.name || "").slice(0, 200),
+                message: (body.message || "").slice(0, 2000),
+                at: new Date().toISOString(),
+              }));
+              return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+            }
+
+            // subscribe
+            const email = (body.email || "").trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              return { statusCode: 400, headers, body: JSON.stringify({ error: "Invalid email" }) };
+            }
+            const key = process.env.BUTTONDOWN_API_KEY;
+            if (!key) {
+              // Not wired yet — log so nothing is lost, still return success.
+              console.log("SUBSCRIBE (no Buttondown key set)", JSON.stringify({
+                email, tag: body.tag || "", at: new Date().toISOString(),
+              }));
+              return { statusCode: 200, headers, body: JSON.stringify({ ok: true, note: "logged only" }) };
+            }
+            const res = await fetch("https://api.buttondown.com/v1/subscribers", {
+              method: "POST",
+              headers: {
+                Authorization: `Token ${key}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                email_address: email,
+                tags: body.tag ? [String(body.tag).slice(0, 100)] : [],
+              }),
+            });
+            if (res.status === 400) {
+              // Most common cause: already subscribed. Treat as success.
+              return { statusCode: 200, headers, body: JSON.stringify({ ok: true, note: "already subscribed" }) };
+            }
+            if (!res.ok) {
+              console.error("Buttondown error", res.status, await res.text());
+              return { statusCode: 502, headers, body: JSON.stringify({ error: "Subscription service error" }) };
+            }
+            return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+          };
+
+  ApiFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt ApiFunction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins:
+          - !Sub "https://${DomainName}"
+          - !Sub "https://www.${DomainName}"
+          - http://localhost:5173
+        AllowMethods:
+          - POST
+        AllowHeaders:
+          - content-type
+        MaxAge: 86400
+
+  ApiFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+Outputs:
+  NameServers:
+    Description: Set these four nameservers at GoDaddy (My Domains → Nameservers → Custom)
+    Value: !Join [", ", !GetAtt HostedZone.NameServers]
+  HostedZoneId:
+    Value: !Ref HostedZone
+  AmplifyAppId:
+    Value: !GetAtt AmplifyApp.AppId
+  AmplifyDefaultDomain:
+    Description: Temporary URL before DNS is connected
+    Value: !Sub "https://main.${AmplifyApp.DefaultDomain}"
+  ApiEndpoint:
+    Description: Paste this into SUBSCRIBE_ENDPOINT in src/lib/api.js
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+  DomainDnsNote:
+    Value: "Domain validation completes automatically once GoDaddy points at the Route 53 nameservers above. Until then the Amplify domain may show PENDING_VERIFICATION — that's expected."
