@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Woburn Works — a single-page React app that lists every public works project in Woburn, MA in plain English (roads, water/sewer, parks/climate). Part of the broader **whatstheybuilding** project (making local government construction/capital projects legible to residents). Deployed at woburnworks.com via Vercel, auto-deploying on every push to `main`.
+Woburn Works — a single-page React app that lists every public works project in Woburn, MA in one place, in plain language (roads, water/sewer, parks/climate). Part of the broader **whatstheybuilding** project (making local government construction/capital projects legible to residents). Deployed at woburnworks.com via Vercel, auto-deploying on every push to `main`.
 
 ## Commands
 

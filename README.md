@@ -1,6 +1,6 @@
 # Woburn Works
 
-Every public works project in Woburn, MA — in plain English. Live at [woburnworks.com](https://woburnworks.com).
+Every public works project in Woburn, MA — all in one place. Live at [woburnworks.com](https://woburnworks.com).
 
 Part of the **whatstheybuilding** project: making local government construction and capital projects legible to the residents who pay for them.
 
