@@ -186,8 +186,8 @@ export function AboutTab({ onFeedback }) {
         <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "#33363B", margin: "0 0 10px" }}>
           Woburn spends millions every year on roads, water, parks, and bridges — but finding out
           what's happening means digging through 90-page capital plan PDFs, council agendas, and
-          scattered news posts. Woburn Works pulls it all into one place, translated into plain
-          English, so you can see what's being built, what it costs, and when it'll be done.
+          scattered news posts. Woburn Works pulls it all into one place, in plain language, so
+          you can see what's being built, what it costs, and when it'll be done.
         </p>
         <SectionLabel>Where the data comes from</SectionLabel>
         <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>

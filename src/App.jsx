@@ -115,7 +115,7 @@ export default function App() {
                 Woburn Works
               </h1>
               <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#B9BDC2" }}>
-                Every public project in Woburn, MA — in plain English
+                Every public project in Woburn, MA — all in one place
               </p>
             </div>
           </div>
