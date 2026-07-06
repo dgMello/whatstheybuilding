@@ -4,7 +4,8 @@ import { condensed } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
 import MapView from "./components/MapView.jsx";
 import { EmailModal, UpdatesFeed, AboutTab } from "./components/panels.jsx";
-// import { fetchProjects, subscribeEmail } from "./lib/api.js"; // ← wire before launch
+import { subscribeEmail } from "./lib/api.js";
+// import { fetchProjects } from "./lib/api.js"; // ← wire before launch (Airtable)
 
 export default function App() {
   const [tab, setTab] = useState("projects");
@@ -38,7 +39,8 @@ export default function App() {
     next.add(id);
     setWatched(next);
     showToast("You'll get email updates on this project");
-    // TODO before launch: subscribeEmail(email, projectName)
+    const projectName = PROJECTS.find((p) => p.id === id)?.name;
+    subscribeEmail(email, projectName).catch((err) => console.error("Subscribe failed:", err));
   };
 
   const saveEmail = (addr) => {
@@ -46,9 +48,10 @@ export default function App() {
     const next = new Set(watched);
     next.add(pendingWatch);
     setWatched(next);
+    const projectName = PROJECTS.find((p) => p.id === pendingWatch)?.name;
     setPendingWatch(null);
     showToast(`Updates will go to ${addr}`);
-    // TODO before launch: subscribeEmail(addr, projectName)
+    subscribeEmail(addr, projectName).catch((err) => console.error("Subscribe failed:", err));
   };
 
   const jumpToProject = (id) => {
