@@ -60,7 +60,9 @@ export async function fetchProjects() {
  * Until wired, the app stores the email in memory and shows a success toast,
  * which is fine for demoing but collects nothing. Wire this before launch.
  */
-const SUBSCRIBE_ENDPOINT = ""; // ← your Lambda Function URL, e.g. https://xxxx.lambda-url.us-east-1.on.aws/
+// Set via VITE_SUBSCRIBE_ENDPOINT (e.g. in Vercel/Amplify env vars) once the
+// Lambda Function URL from infra/template.yaml is deployed — see README.
+const SUBSCRIBE_ENDPOINT = import.meta.env.VITE_SUBSCRIBE_ENDPOINT || "";
 
 export async function subscribeEmail(email, projectName) {
   if (!SUBSCRIBE_ENDPOINT) throw new Error("Subscribe endpoint not configured");

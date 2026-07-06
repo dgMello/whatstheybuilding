@@ -60,13 +60,16 @@ aws cloudformation deploy \
       ButtondownApiKey=<optional — omit to wire later>
 ```
 
-After deploy, grab the `ApiEndpoint` output and paste it into
-`SUBSCRIBE_ENDPOINT` in `src/lib/api.js`. If you skip the Buttondown key, the
-Lambda still logs every signup to CloudWatch so no emails are lost.
+After deploy, grab the `ApiEndpoint` output and set it as the
+`VITE_SUBSCRIBE_ENDPOINT` environment variable in your hosting provider
+(Vercel/Amplify → Project settings → Environment variables), then redeploy.
+Alternatively, paste it directly into `SUBSCRIBE_ENDPOINT` in `src/lib/api.js`.
+If you skip the Buttondown key, the Lambda still logs every signup to
+CloudWatch so no emails are lost.
 
 ## Before public launch — wiring checklist
 
-- [ ] **Email capture**: the Watch button currently stores emails in memory only. Wire it to Buttondown/Mailchimp via an AWS Lambda Function URL — see `src/lib/api.js` (Option B). Free at MVP scale.
+- [x] **Email capture**: the Watch button calls `subscribeEmail()` (`src/lib/api.js`), which POSTs to the Lambda Function URL in `infra/template.yaml`, proxied to Buttondown. Deploy the stack and set `VITE_SUBSCRIBE_ENDPOINT` to go live — until then it fails silently and the app still works locally in-memory.
 - [ ] **Feedback form**: currently shows a toast only. Point it at a Formspree endpoint or a second Lambda (or reuse the subscribe Lambda with a `type` field) so submissions reach you.
 - [ ] **Analytics**: add Plausible (simple script tag in `index.html`) or CloudWatch RUM, so you can track the validation targets (~200 visitors, ~30 watchers in 2 months).
 - [ ] **Data without redeploys (optional)**: move projects to Airtable — see `src/lib/api.js` (Option A).
