@@ -41,50 +41,41 @@ All project data lives in `src/data/projects.js`. To add a project or post an up
 - MassDOT project database (state projects in Woburn)
 - Woburn Patch / Daily Times Chronicle for status news
 
-Update format: add an entry to the project's `updates` array with a human-readable `date`, a numeric `sort` key (YYYYMMDD), and plain-English `text`. Adjust `phase` (0=Planning, 1=Design, 2=Construction, 3=Complete) when status changes.
+Update format: add an entry to the project's `updates` array with a human-readable `date`, a numeric `sort` key (YYYYMMDD), and plain-English `text`. Adjust `phase` (0=Planning, 1=Design, 2=Construction, 3=Complete) when status changes. Add source links to the project's `links` array as `{ label, url }` (city pages, council minutes, MassDOT listings, news articles) — they show under "Learn more" on the project card.
 
 ## Infrastructure as code (CloudFormation)
 
-The entire stack lives in `infra/template.yaml`: the Amplify app, `main` branch,
-woburnworks.com domain association, and a Lambda Function URL that handles both
-email subscriptions (proxied to Buttondown) and feedback-form submissions
-(logged to CloudWatch).
+The site is fully static — no backend, no API keys, no environment variables.
+`infra/template.yaml` defines the Amplify app, `main` branch, Route 53 hosted
+zone, and woburnworks.com domain association.
 
 ```bash
 aws cloudformation deploy \
   --template-file infra/template.yaml \
   --stack-name woburn-works \
-  --capabilities CAPABILITY_IAM \
-  --parameter-overrides \
-      GitHubAccessToken=<github PAT with repo scope> \
-      ButtondownApiKey=<optional — omit to wire later>
+  --parameter-overrides GitHubAccessToken=<github PAT with repo scope>
 ```
 
-After deploy, grab the `ApiEndpoint` output and set it as the
-`VITE_SUBSCRIBE_ENDPOINT` environment variable in your hosting provider
-(Vercel/Amplify → Project settings → Environment variables), then redeploy.
-Alternatively, paste it directly into `SUBSCRIBE_ENDPOINT` in `src/lib/api.js`.
-If you skip the Buttondown key, the Lambda still logs every signup to
-CloudWatch so no emails are lost.
+## Scope
 
-## Before public launch — wiring checklist
+Deliberately minimal: a searchable list and map of projects with current
+status, update history, and links to source info/articles. No email alerts,
+accounts, feedback forms, or tracking.
 
-- [x] **Email capture**: the Watch button calls `subscribeEmail()` (`src/lib/api.js`), which POSTs to the Lambda Function URL in `infra/template.yaml`, proxied to Buttondown. Deploy the stack and set `VITE_SUBSCRIBE_ENDPOINT` to go live — until then it fails silently and the app still works locally in-memory.
-- [ ] **Feedback form**: currently shows a toast only. Point it at a Formspree endpoint or a second Lambda (or reuse the subscribe Lambda with a `type` field) so submissions reach you.
-- [ ] **Analytics**: add Plausible (simple script tag in `index.html`) or CloudWatch RUM, so you can track the validation targets (~200 visitors, ~30 watchers in 2 months).
-- [ ] **Data without redeploys (optional)**: move projects to Airtable — see `src/lib/api.js` (Option A).
-- [ ] **Real map (later)**: replace the stylized SVG in `MapView.jsx` with Mapbox GL once projects have real lat/lng coordinates.
+Possible later additions:
+
+- **Analytics**: Plausible (a script tag in `index.html`) if you want visitor counts.
+- **Real map**: replace the stylized SVG in `MapView.jsx` with Mapbox GL once projects have real lat/lng coordinates.
 
 ## Structure
 
 ```
 src/
   data/projects.js      ← the "database" — edit this weekly
-  lib/api.js            ← Airtable + email wiring stubs
   components/
     shared.jsx           ← Badge, PhaseRoad, SectionLabel
     ProjectCard.jsx
     MapView.jsx          ← stylized SVG map of Woburn
-    panels.jsx           ← EmailModal, UpdatesFeed, AboutTab
+    panels.jsx           ← UpdatesFeed, AboutTab
   App.jsx                ← tabs, filters, state
 ```

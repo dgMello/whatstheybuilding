@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PHASE_COLORS } from "../data/projects.js";
 import { Badge, PhaseRoad, SectionLabel, condensed } from "./shared.jsx";
 
-export default function ProjectCard({ p, watched, onWatch }) {
+export default function ProjectCard({ p }) {
   const [open, setOpen] = useState(false);
   const isState = p.agency === "MassDOT";
   return (
@@ -55,48 +55,44 @@ export default function ProjectCard({ p, watched, onWatch }) {
           <p style={{ fontSize: 12.5, color: "#6B6F76", margin: "8px 0 0" }}>
             <strong>Funded by:</strong> {p.funding}
           </p>
+          {p.links?.length > 0 && (
+            <div style={{ marginTop: 10 }}>
+              <SectionLabel>Learn more</SectionLabel>
+              {p.links.map((l) => (
+                <a
+                  key={l.url}
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: "block", fontSize: 13.5, color: "#2B5D8C", lineHeight: 1.4, marginBottom: 4 }}
+                >
+                  {l.label} ↗
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       )}
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button
-          onClick={() => setOpen(!open)}
-          style={{
-            ...condensed,
-            flex: 1,
-            fontSize: 14,
-            fontWeight: 600,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            padding: "8px 0",
-            background: "#FAFAF8",
-            border: "1px solid #D8D8D2",
-            borderRadius: 5,
-            color: "#33363B",
-            cursor: "pointer",
-          }}
-        >
-          {open ? "Hide details" : "Details & updates"}
-        </button>
-        <button
-          onClick={() => onWatch(p.id)}
-          style={{
-            ...condensed,
-            flex: 1,
-            fontSize: 14,
-            fontWeight: 700,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            padding: "8px 0",
-            background: watched ? "#1F7A5C" : "#E8630A",
-            border: "none",
-            borderRadius: 5,
-            color: "#FFFFFF",
-            cursor: "pointer",
-          }}
-        >
-          {watched ? "✓ Watching" : "🔔 Watch project"}
-        </button>
-      </div>
+      <button
+        onClick={() => setOpen(!open)}
+        style={{
+          ...condensed,
+          width: "100%",
+          marginTop: 12,
+          fontSize: 14,
+          fontWeight: 600,
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
+          padding: "8px 0",
+          background: "#FAFAF8",
+          border: "1px solid #D8D8D2",
+          borderRadius: 5,
+          color: "#33363B",
+          cursor: "pointer",
+        }}
+      >
+        {open ? "Hide details" : "Details, updates & links"}
+      </button>
     </div>
   );
 }
