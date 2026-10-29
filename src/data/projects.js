@@ -3,8 +3,11 @@
 // Compiled from: City of Woburn engineering page, FY24–FY28 Capital
 // Improvement Plan, FY27 capital budget, MassDOT project listings.
 //
-// This file is the "database" for the MVP. Update it weekly by hand, or
-// replace it with the Airtable fetch in src/lib/api.js when ready.
+// This file is the "database". Update it weekly by hand.
+//
+// Each project may have a `links` array of { label, url } pointing residents
+// to the original source — city pages, council minutes, MassDOT listings,
+// news articles. Shown under "Learn more" in the expanded project card.
 // ---------------------------------------------------------------------------
 
 export const PHASES = ["Planning", "Design", "Construction", "Complete"];
@@ -41,6 +44,7 @@ export const PROJECTS = [
       { date: "Mar 2025", sort: 20250301, text: "Construction contract awarded; site work begins" },
       { date: "2024", sort: 20240601, text: "$2M in ARPA funds appropriated for design" },
     ],
+    links: [],
     funding: "Water/sewer debt + ARPA funds",
   },
   {
@@ -54,6 +58,7 @@ export const PROJECTS = [
     plain:
       "A state project to add a northbound travel lane on I-95. Still in early planning — no construction date yet, but expect long-term highway work when it starts.",
     updates: [{ date: "2026", sort: 20260101, text: "Project in planning stages at MassDOT" }],
+    links: [],
     funding: "State (MassDOT)",
   },
   {
@@ -67,6 +72,7 @@ export const PROJECTS = [
     plain:
       "A new traffic signal and intersection improvements at Bedford and Cambridge Roads. Design is progressing toward the 75% milestone under the state Transportation Improvement Plan.",
     updates: [{ date: "2026", sort: 20260201, text: "Progressing toward 75% design" }],
+    links: [],
     funding: "State TIP",
   },
   {
@@ -82,6 +88,7 @@ export const PROJECTS = [
     updates: [
       { date: "Jun 2026", sort: 20260615, text: "FY27 capital budget approves $238K for continued work" },
     ],
+    links: [],
     funding: "City capital budget",
   },
   {
@@ -98,6 +105,7 @@ export const PROJECTS = [
       { date: "2026", sort: 20260110, text: "In design and permitting; 60% conceptual plan" },
       { date: "Apr 2024", sort: 20240401, text: "Public meeting held; preliminary concepts shared" },
     ],
+    links: [],
     funding: "$236K design grant + $2M construction grant",
   },
   {
@@ -111,6 +119,7 @@ export const PROJECTS = [
     plain:
       "A fish ladder at Horn Pond so migrating fish like herring can pass the dam — part of the city's climate-resiliency work. Design funded by a $183K grant; $900K secured for construction.",
     updates: [{ date: "FY24", sort: 20240201, text: "Design phase funded; construction grant secured" }],
+    links: [],
     funding: "State grants",
   },
   {
@@ -127,6 +136,7 @@ export const PROJECTS = [
       { date: "FY25", sort: 20250101, text: "Construction phase begins (~$4M)" },
       { date: "FY24", sort: 20240115, text: "$555K design work completed" },
     ],
+    links: [],
     funding: "MWRA grants + interest-free loans",
   },
   {
@@ -140,6 +150,7 @@ export const PROJECTS = [
     plain:
       "This year's road repaving and sidewalk replacement program: $1.67M in state Chapter 90 money plus $250K in city funds, with another $50K for ADA-compliant curb ramps.",
     updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
+    links: [],
     funding: "Chapter 90 (state) + city free cash",
   },
   {
@@ -153,6 +164,7 @@ export const PROJECTS = [
     plain:
       "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. Field work resumes Spring 2026.",
     updates: [{ date: "Spring 2026", sort: 20260401, text: "Work resumes after winter pause" }],
+    links: [],
     funding: "City operating + capital funds",
   },
   {
@@ -166,6 +178,7 @@ export const PROJECTS = [
     plain:
       "Upgrades at the Green Street pool: a new splash park and bathroom improvements, part of a wider recreation package that also touches Ferullo Field and Woburn Center's pocket park.",
     updates: [{ date: "2025", sort: 20250601, text: "Funded in 5-year capital improvement plan" }],
+    links: [],
     funding: "Capital improvement plan",
   },
 ];

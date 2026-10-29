@@ -3,56 +3,14 @@ import { PROJECTS, CATEGORIES } from "./data/projects.js";
 import { condensed } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
 import MapView from "./components/MapView.jsx";
-import { EmailModal, UpdatesFeed, AboutTab } from "./components/panels.jsx";
-import { subscribeEmail } from "./lib/api.js";
-// import { fetchProjects } from "./lib/api.js"; // ← wire before launch (Airtable)
+import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
 
 export default function App() {
   const [tab, setTab] = useState("projects");
   const [cat, setCat] = useState("All");
   const [query, setQuery] = useState("");
-  const [watched, setWatched] = useState(new Set());
-  const [toast, setToast] = useState(null);
   const [view, setView] = useState("list");
   const [selected, setSelected] = useState(null);
-  const [email, setEmail] = useState(null);
-  const [pendingWatch, setPendingWatch] = useState(null);
-
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2400);
-  };
-
-  const toggleWatch = (id) => {
-    if (watched.has(id)) {
-      const next = new Set(watched);
-      next.delete(id);
-      setWatched(next);
-      showToast("Stopped watching");
-      return;
-    }
-    if (!email) {
-      setPendingWatch(id);
-      return;
-    }
-    const next = new Set(watched);
-    next.add(id);
-    setWatched(next);
-    showToast("You'll get email updates on this project");
-    const projectName = PROJECTS.find((p) => p.id === id)?.name;
-    subscribeEmail(email, projectName).catch((err) => console.error("Subscribe failed:", err));
-  };
-
-  const saveEmail = (addr) => {
-    setEmail(addr);
-    const next = new Set(watched);
-    next.add(pendingWatch);
-    setWatched(next);
-    const projectName = PROJECTS.find((p) => p.id === pendingWatch)?.name;
-    setPendingWatch(null);
-    showToast(`Updates will go to ${addr}`);
-    subscribeEmail(addr, projectName).catch((err) => console.error("Subscribe failed:", err));
-  };
 
   const jumpToProject = (id) => {
     setTab("projects");
@@ -81,7 +39,7 @@ export default function App() {
       <style>{`
         * { box-sizing: border-box; }
         body { margin: 0; }
-        button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #E8630A; outline-offset: 2px; }
+        button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #E8630A; outline-offset: 2px; }
       `}</style>
 
       <header style={{ background: "#17191C", padding: "22px 18px 0", borderBottom: "5px solid #E8630A" }}>
@@ -239,11 +197,7 @@ export default function App() {
               <>
                 <MapView projects={filtered} selected={selected} onSelect={setSelected} />
                 {selected && filtered.find((p) => p.id === selected) ? (
-                  <ProjectCard
-                    p={filtered.find((p) => p.id === selected)}
-                    watched={watched.has(selected)}
-                    onWatch={toggleWatch}
-                  />
+                  <ProjectCard p={filtered.find((p) => p.id === selected)} />
                 ) : (
                   <p style={{ textAlign: "center", fontSize: 13.5, color: "#6B6F76", margin: "4px 0 0" }}>
                     Tap a diamond to see that project's status and updates.
@@ -251,16 +205,14 @@ export default function App() {
                 )}
               </>
             ) : (
-              filtered.map((p) => (
-                <ProjectCard key={p.id} p={p} watched={watched.has(p.id)} onWatch={toggleWatch} />
-              ))
+              filtered.map((p) => <ProjectCard key={p.id} p={p} />)
             )}
           </>
         )}
 
         {tab === "updates" && <UpdatesFeed onJump={jumpToProject} />}
 
-        {tab === "about" && <AboutTab onFeedback={() => showToast("Thanks — we'll look into it!")} />}
+        {tab === "about" && <AboutTab />}
 
         <p style={{ fontSize: 11.5, color: "#8A8F98", textAlign: "center", marginTop: 20, lineHeight: 1.5 }}>
           Woburn Works · woburnworks.com · Data compiled from public City of Woburn and MassDOT
@@ -268,34 +220,6 @@ export default function App() {
         </p>
       </main>
 
-      {pendingWatch && (
-        <EmailModal
-          projectName={PROJECTS.find((p) => p.id === pendingWatch)?.name}
-          onSave={saveEmail}
-          onClose={() => setPendingWatch(null)}
-        />
-      )}
-
-      {toast && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: 22,
-            left: "50%",
-            transform: "translateX(-50%)",
-            background: "#17191C",
-            color: "#FAFAF8",
-            fontSize: 14,
-            padding: "10px 18px",
-            borderRadius: 999,
-            border: "1.5px solid #E8630A",
-            boxShadow: "0 4px 14px rgba(0,0,0,0.25)",
-            zIndex: 200,
-          }}
-        >
-          {toast}
-        </div>
-      )}
     </div>
   );
 }
