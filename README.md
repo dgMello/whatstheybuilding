@@ -41,7 +41,7 @@ All project data lives in `src/data/projects.js`. To add a project or post an up
 - MassDOT project database (state projects in Woburn)
 - Woburn Patch / Daily Times Chronicle for status news
 
-Update format: add an entry to the project's `updates` array with a human-readable `date`, a numeric `sort` key (YYYYMMDD), and plain-English `text`. Adjust `phase` (0=Planning, 1=Design, 2=Construction, 3=Complete) when status changes. Add source links to the project's `links` array as `{ label, url }` (city pages, council minutes, MassDOT listings, news articles) — they show under "Learn more" on the project card.
+Update format: add an entry to the project's `updates` array with a human-readable `date`, a numeric `sort` key (YYYYMMDD), and plain-English `text`. Adjust `phase` (0=Planning, 1=Design, 2=Construction, 3=Complete) when status changes. Add source links to the project's `links` array as `{ label, url }` (city pages, council minutes, MassDOT listings, news articles) — they show under "Learn more" on the project card. Two links are generated automatically and need no upkeep: set `newsQuery` (search terms) for a live "Recent news coverage" Google News link, and `massdotProject` (MassDOT project file number) on state projects for a mass.gov search of that project's hearings and documents.
 
 ## Infrastructure as code (CloudFormation)
 
