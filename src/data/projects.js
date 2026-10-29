@@ -8,6 +8,11 @@
 // Each project may have a `links` array of { label, url } pointing residents
 // to the original source — city pages, council minutes, MassDOT listings,
 // news articles. Shown under "Learn more" in the expanded project card.
+//
+// Two more links are generated automatically (see projectLinks below), so
+// they never need hand-curating and always point at current information:
+//   - `massdotProject`: MassDOT project file number → mass.gov search for it
+//   - `newsQuery`: search terms → live Google News results for the project
 // ---------------------------------------------------------------------------
 
 export const PHASES = ["Planning", "Design", "Construction", "Complete"];
@@ -45,6 +50,7 @@ export const PROJECTS = [
       { date: "2024", sort: 20240601, text: "$2M in ARPA funds appropriated for design" },
     ],
     links: [],
+    newsQuery: "Woburn water treatment plant PFAS",
     funding: "Water/sewer debt + ARPA funds",
   },
   {
@@ -58,7 +64,11 @@ export const PROJECTS = [
     plain:
       "A state project to add a northbound travel lane on I-95. Still in early planning — no construction date yet, but expect long-term highway work when it starts.",
     updates: [{ date: "2026", sort: 20260101, text: "Project in planning stages at MassDOT" }],
-    links: [],
+    massdotProject: "609527",
+    links: [
+      { label: "MassDOT design public hearing (Apr 2026)", url: "https://www.mass.gov/event/reading-stoneham-and-wakefield-improvements-on-i-95-northbound-04-09-2026" },
+    ],
+    newsQuery: "I-95 northbound lane Woburn Wakefield",
     funding: "State (MassDOT)",
   },
   {
@@ -72,7 +82,11 @@ export const PROJECTS = [
     plain:
       "A new traffic signal and intersection improvements at Bedford and Cambridge Roads. Design is progressing toward the 75% milestone under the state Transportation Improvement Plan.",
     updates: [{ date: "2026", sort: 20260201, text: "Progressing toward 75% design" }],
-    links: [],
+    massdotProject: "608067",
+    links: [
+      { label: "MassDOT design public hearing (Mar 2024)", url: "https://www.mass.gov/event/woburn-and-burlington-intersection-reconstruction-at-route-3-bedford-road-and-south-bedford-street-03-27-2024" },
+    ],
+    newsQuery: "Woburn Bedford Road Cambridge Road intersection",
     funding: "State TIP",
   },
   {
@@ -89,6 +103,7 @@ export const PROJECTS = [
       { date: "Jun 2026", sort: 20260615, text: "FY27 capital budget approves $238K for continued work" },
     ],
     links: [],
+    newsQuery: "Woburn New Boston Street bridge",
     funding: "City capital budget",
   },
   {
@@ -106,6 +121,7 @@ export const PROJECTS = [
       { date: "Apr 2024", sort: 20240401, text: "Public meeting held; preliminary concepts shared" },
     ],
     links: [],
+    newsQuery: "Woburn Shaker Glen",
     funding: "$236K design grant + $2M construction grant",
   },
   {
@@ -120,6 +136,7 @@ export const PROJECTS = [
       "A fish ladder at Horn Pond so migrating fish like herring can pass the dam — part of the city's climate-resiliency work. Design funded by a $183K grant; $900K secured for construction.",
     updates: [{ date: "FY24", sort: 20240201, text: "Design phase funded; construction grant secured" }],
     links: [],
+    newsQuery: "Woburn Horn Pond fish ladder",
     funding: "State grants",
   },
   {
@@ -137,6 +154,7 @@ export const PROJECTS = [
       { date: "FY24", sort: 20240115, text: "$555K design work completed" },
     ],
     links: [],
+    newsQuery: "North Woburn sewer",
     funding: "MWRA grants + interest-free loans",
   },
   {
@@ -151,6 +169,7 @@ export const PROJECTS = [
       "This year's road repaving and sidewalk replacement program: $1.67M in state Chapter 90 money plus $250K in city funds, with another $50K for ADA-compliant curb ramps.",
     updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
     links: [],
+    newsQuery: "Woburn street paving sidewalks",
     funding: "Chapter 90 (state) + city free cash",
   },
   {
@@ -165,6 +184,7 @@ export const PROJECTS = [
       "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. Field work resumes Spring 2026.",
     updates: [{ date: "Spring 2026", sort: 20260401, text: "Work resumes after winter pause" }],
     links: [],
+    newsQuery: "Woburn stormwater drainage",
     funding: "City operating + capital funds",
   },
   {
@@ -179,6 +199,25 @@ export const PROJECTS = [
       "Upgrades at the Green Street pool: a new splash park and bathroom improvements, part of a wider recreation package that also touches Ferullo Field and Woburn Center's pocket park.",
     updates: [{ date: "2025", sort: 20250601, text: "Funded in 5-year capital improvement plan" }],
     links: [],
+    newsQuery: "Woburn Green Street pool splash park",
     funding: "Capital improvement plan",
   },
 ];
+
+// Hand-curated links first, then the generated ones.
+export function projectLinks(p) {
+  const links = [...(p.links || [])];
+  if (p.massdotProject) {
+    links.push({
+      label: `MassDOT project #${p.massdotProject} — hearings & documents`,
+      url: `https://www.mass.gov/search?q=${p.massdotProject}`,
+    });
+  }
+  if (p.newsQuery) {
+    links.push({
+      label: "Recent news coverage",
+      url: `https://news.google.com/search?q=${encodeURIComponent(p.newsQuery)}`,
+    });
+  }
+  return links;
+}

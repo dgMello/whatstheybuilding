@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { PHASE_COLORS } from "../data/projects.js";
+import { PHASE_COLORS, projectLinks } from "../data/projects.js";
 import { Badge, PhaseRoad, SectionLabel, condensed } from "./shared.jsx";
 
 export default function ProjectCard({ p }) {
   const [open, setOpen] = useState(false);
   const isState = p.agency === "MassDOT";
+  const links = projectLinks(p);
   return (
     <div
       style={{
@@ -55,10 +56,10 @@ export default function ProjectCard({ p }) {
           <p style={{ fontSize: 12.5, color: "#6B6F76", margin: "8px 0 0" }}>
             <strong>Funded by:</strong> {p.funding}
           </p>
-          {p.links?.length > 0 && (
+          {links.length > 0 && (
             <div style={{ marginTop: 10 }}>
               <SectionLabel>Learn more</SectionLabel>
-              {p.links.map((l) => (
+              {links.map((l) => (
                 <a
                   key={l.url}
                   href={l.url}
