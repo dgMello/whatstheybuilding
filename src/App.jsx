@@ -35,6 +35,7 @@ export default function App() {
   const width = tab === "projects" && view === "map" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
+  const complete = PROJECTS.filter((p) => p.phase === 3).length;
 
   const TABS = [
     ["projects", "Projects"],
@@ -93,7 +94,7 @@ export default function App() {
             {[
               [PROJECTS.length, "tracked projects"],
               [active, "under construction"],
-              ["$92.8M", "5-year capital plan"],
+              [complete, "completed"],
             ].map(([num, label]) => (
               <div key={label}>
                 <div style={{ ...condensed, fontSize: 24, fontWeight: 800, color: "#F2B705", lineHeight: 1 }}>{num}</div>
