@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PROJECTS, CATEGORIES } from "./data/projects.js";
 import { condensed } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
-import MapView from "./components/MapView.jsx";
+import MapExplorer from "./components/MapExplorer.jsx";
 import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
 
 export default function App() {
   const [tab, setTab] = useState("projects");
   const [cat, setCat] = useState("All");
   const [query, setQuery] = useState("");
-  const [view, setView] = useState("list");
+  const [view, setView] = useState("map");
   const [selected, setSelected] = useState(null);
 
   const jumpToProject = (id) => {
@@ -20,11 +20,19 @@ export default function App() {
     setQuery("");
   };
 
-  const filtered = PROJECTS.filter(
-    (p) =>
-      (cat === "All" || p.category === cat) &&
-      (query === "" || (p.name + p.location + p.plain).toLowerCase().includes(query.toLowerCase()))
+  // Memoized so the map only re-frames when the filters actually change.
+  const filtered = useMemo(
+    () =>
+      PROJECTS.filter(
+        (p) =>
+          (cat === "All" || p.category === cat) &&
+          (query === "" || (p.name + p.location + p.plain).toLowerCase().includes(query.toLowerCase()))
+      ),
+    [cat, query]
   );
+
+  // The map view gets a wider layout so the map and sidebar fit side by side.
+  const width = tab === "projects" && view === "map" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
 
@@ -43,7 +51,7 @@ export default function App() {
       `}</style>
 
       <header style={{ background: "#17191C", padding: "22px 18px 0", borderBottom: "5px solid #E8630A" }}>
-        <div style={{ maxWidth: 640, margin: "0 auto" }}>
+        <div style={{ maxWidth: width, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div
               style={{
@@ -120,7 +128,7 @@ export default function App() {
         </div>
       </header>
 
-      <main style={{ maxWidth: 640, margin: "0 auto", padding: "16px 14px 40px" }}>
+      <main style={{ maxWidth: width, margin: "0 auto", padding: "16px 14px 40px" }}>
         {tab === "projects" && (
           <>
             <input
@@ -165,7 +173,7 @@ export default function App() {
             </div>
 
             <div style={{ display: "flex", background: "#E4E4DF", borderRadius: 8, padding: 3, marginBottom: 12 }}>
-              {["list", "map"].map((v) => (
+              {["map", "list"].map((v) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
@@ -194,16 +202,7 @@ export default function App() {
                 No projects match that search. Try a street name like “New Boston” or a keyword like “water.”
               </div>
             ) : view === "map" ? (
-              <>
-                <MapView projects={filtered} selected={selected} onSelect={setSelected} />
-                {selected && filtered.find((p) => p.id === selected) ? (
-                  <ProjectCard p={filtered.find((p) => p.id === selected)} />
-                ) : (
-                  <p style={{ textAlign: "center", fontSize: 13.5, color: "#6B6F76", margin: "4px 0 0" }}>
-                    Tap a diamond to see that project's status and updates.
-                  </p>
-                )}
-              </>
+              <MapExplorer projects={filtered} selected={selected} onSelect={setSelected} />
             ) : (
               filtered.map((p) => <ProjectCard key={p.id} p={p} />)
             )}

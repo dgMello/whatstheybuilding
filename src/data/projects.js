@@ -19,20 +19,14 @@ export const PHASES = ["Planning", "Design", "Construction", "Complete"];
 export const PHASE_COLORS = ["#8A8F98", "#2B5D8C", "#E8630A", "#1F7A5C"];
 export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & Climate"];
 
-// Approximate positions on the stylized Woburn map (SVG viewBox 0 0 360 420).
-// When migrating to Mapbox, replace with real lat/lng per project.
-export const COORDS = {
-  1: { x: 180, y: 117 },
-  2: { x: 322, y: 117 },
-  3: { x: 46, y: 282 },
-  4: { x: 222, y: 62 },
-  5: { x: 66, y: 312 },
-  6: { x: 146, y: 300 },
-  7: { x: 202, y: 92 },
-  8: { x: 196, y: 232 },
-  9: { x: 166, y: 252 },
-  10: { x: 222, y: 244 },
-};
+// Map center (Woburn City Hall) and default zoom for the Leaflet map.
+export const WOBURN_CENTER = [42.4792, -71.1526];
+export const WOBURN_ZOOM = 13;
+
+// Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
+// for citywide programs (listed in a "Citywide" panel on the map instead).
+// Most are approximate, placed from the street address or landmark named in
+// public documents — refine them as better locations are confirmed.
 
 export const PROJECTS = [
   {
@@ -43,6 +37,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "$22,000,000",
     location: "Water Treatment Plant",
+    coords: [42.4735, -71.1590], // Horn Pond Water Treatment Plant (5 Cove St)
     plain:
       "The city's biggest project: rebuilding the water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Site work began March 2025 after the construction contract was awarded.",
     updates: [
@@ -61,6 +56,7 @@ export const PROJECTS = [
     phase: 0,
     cost: "TBD",
     location: "I-95 between I-93 interchange and North Ave (Wakefield) exit",
+    coords: [42.5225, -71.1200], // I-95 NB east of the I-93 interchange
     plain:
       "A state project to add a northbound travel lane on I-95. Still in early planning — no construction date yet, but expect long-term highway work when it starts.",
     updates: [{ date: "2026", sort: 20260101, text: "Project in planning stages at MassDOT" }],
@@ -79,6 +75,7 @@ export const PROJECTS = [
     phase: 1,
     cost: "State TIP funded",
     location: "Bedford Rd & Cambridge Rd intersection",
+    coords: [42.4935, -71.1795], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St
     plain:
       "A new traffic signal and intersection improvements at Bedford and Cambridge Roads. Design is progressing toward the 75% milestone under the state Transportation Improvement Plan.",
     updates: [{ date: "2026", sort: 20260201, text: "Progressing toward 75% design" }],
@@ -97,6 +94,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "$238,000 (FY27 phase)",
     location: "New Boston St, North Woburn",
+    coords: [42.5215, -71.1420], // New Boston St bridge over the MBTA, by Anderson RTC
     plain:
       "Continued work around the New Boston Street bridge site, reconnecting a key industrial-area route. The FY27 capital budget adds $238K for ongoing site work.",
     updates: [
@@ -114,6 +112,7 @@ export const PROJECTS = [
     phase: 1,
     cost: "$2,000,000 (construction grant)",
     location: "Shaker Glen area",
+    coords: [42.4855, -71.1640], // 187 Cambridge Rd
     plain:
       "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park. Currently in design and permitting, with a 60% conceptual plan and alternatives on the table.",
     updates: [
@@ -132,6 +131,7 @@ export const PROJECTS = [
     phase: 1,
     cost: "$900,000",
     location: "Horn Pond",
+    coords: [42.4728, -71.1540], // Scalley Dam at the Horn Pond outlet
     plain:
       "A fish ladder at Horn Pond so migrating fish like herring can pass the dam — part of the city's climate-resiliency work. Design funded by a $183K grant; $900K secured for construction.",
     updates: [{ date: "FY24", sort: 20240201, text: "Design phase funded; construction grant secured" }],
@@ -147,6 +147,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "$4,000,000",
     location: "North Woburn",
+    coords: [42.5030, -71.1480], // North Woburn
     plain:
       "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year.",
     updates: [
@@ -165,6 +166,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "$1,920,000",
     location: "Citywide",
+    coords: null, // citywide
     plain:
       "This year's road repaving and sidewalk replacement program: $1.67M in state Chapter 90 money plus $250K in city funds, with another $50K for ADA-compliant curb ramps.",
     updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
@@ -180,6 +182,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "Ongoing",
     location: "Citywide",
+    coords: null, // citywide
     plain:
       "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. Field work resumes Spring 2026.",
     updates: [{ date: "Spring 2026", sort: 20260401, text: "Work resumes after winter pause" }],
@@ -195,6 +198,7 @@ export const PROJECTS = [
     phase: 1,
     cost: "Multi-source",
     location: "Green St pool facility",
+    coords: [42.4755, -71.1445], // Green St pool (approximate)
     plain:
       "Upgrades at the Green Street pool: a new splash park and bathroom improvements, part of a wider recreation package that also touches Ferullo Field and Woburn Center's pocket park.",
     updates: [{ date: "2025", sort: 20250601, text: "Funded in 5-year capital improvement plan" }],
