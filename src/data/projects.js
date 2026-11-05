@@ -35,7 +35,6 @@ export const PROJECTS = [
     agency: "City DPW",
     category: "Water & Sewer",
     phase: 2,
-    cost: "$22,000,000",
     location: "Water Treatment Plant",
     coords: [42.4735, -71.1590], // Horn Pond Water Treatment Plant (5 Cove St)
     plain:
@@ -45,7 +44,7 @@ export const PROJECTS = [
       { date: "Jan 2026", sort: 20260113, text: "New PFAS filters under construction at the plant" },
       { date: "Sep 2025", sort: 20250904, text: "City notice: PFAS slightly above the state limit in July–August; upgrade targeted for July 2026" },
       { date: "Mar 2025", sort: 20250301, text: "Construction contract awarded; site work begins" },
-      { date: "2024", sort: 20240601, text: "$2M in ARPA funds appropriated for design" },
+      { date: "2024", sort: 20240601, text: "Federal ARPA funds appropriated for design" },
     ],
     links: [
       { label: "City: PFAS treatment plant site work begins (Mar 2025)", url: "https://woburnma.gov/news/2025/03/press-release-pfas-water-treatment-plant-site-work-begins/" },
@@ -61,7 +60,6 @@ export const PROJECTS = [
     agency: "MassDOT",
     category: "Roads & Bridges",
     phase: 1,
-    cost: "TBD",
     location: "I-95 NB from I-93 (Reading) to North Ave (Wakefield), ~1.7 miles",
     coords: [42.5225, -71.1200], // I-95 NB east of the I-93 interchange
     plain:
@@ -84,7 +82,6 @@ export const PROJECTS = [
     agency: "MassDOT",
     category: "Roads & Bridges",
     phase: 1,
-    cost: "~$3,800,000",
     location: "Cambridge Rd (Rte 3) at Bedford Rd & S. Bedford St (Burlington line)",
     coords: [42.4935, -71.1795], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St
     plain:
@@ -109,15 +106,14 @@ export const PROJECTS = [
     agency: "MassDOT",
     category: "Roads & Bridges",
     phase: 3,
-    cost: "$23.6M (MassDOT) + $238K city (FY27)",
     location: "New Boston St over the MBTA tracks, by Anderson RTC",
     coords: [42.5215, -71.1420], // New Boston St bridge over the MBTA, by Anderson RTC
     plain:
-      "Done: New Boston Street crosses the railroad again for the first time since the 1970s, reconnecting North Woburn and Wilmington. The new bridge has two travel lanes, shoulders, and sidewalks. The city's FY27 budget adds $238K for follow-up work around the site.",
+      "Done: New Boston Street crosses the railroad again for the first time since the 1970s, reconnecting North Woburn and Wilmington. The new bridge has two travel lanes, shoulders, and sidewalks. The city's FY27 budget also funds follow-up work around the site.",
     updates: [
       { date: "Oct 2026", sort: 20261015, text: "MassDOT ribbon cutting celebrates the completed bridge" },
       { date: "Sep 3, 2026", sort: 20260903, text: "New bridge opens to traffic" },
-      { date: "Jun 2026", sort: 20260615, text: "FY27 capital budget approves $238K for continued work" },
+      { date: "Jun 2026", sort: 20260615, text: "FY27 capital budget approves funding for continued work" },
     ],
     links: [
       { label: "MassDOT: ribbon cutting for the new bridge", url: "https://www.mass.gov/news/massdot-hosts-ribbon-cutting-to-celebrate-opening-of-new-boston-street-bridge" },
@@ -132,7 +128,6 @@ export const PROJECTS = [
     agency: "City Engineering",
     category: "Parks & Climate",
     phase: 1,
-    cost: "$2,000,000 (construction grant)",
     location: "Shaker Glen area",
     coords: [42.4855, -71.1640], // 187 Cambridge Rd
     plain:
@@ -146,7 +141,7 @@ export const PROJECTS = [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
     ],
     newsQuery: "Woburn Shaker Glen",
-    funding: "$236K design grant + $2M construction grant",
+    funding: "State design and construction grants",
   },
   {
     id: 6,
@@ -154,14 +149,13 @@ export const PROJECTS = [
     agency: "City Engineering",
     category: "Parks & Climate",
     phase: 2,
-    cost: "~$1M+ (grants + private gift)",
     location: "Scalley Dam, Horn Pond",
     coords: [42.4728, -71.1540], // Scalley Dam at the Horn Pond outlet
     plain:
       "A fish ladder at Horn Pond's Scalley Dam so river herring and eels can reach 100+ acres of spawning habitat — with viewpoints including an underwater viewing window. Ground broke in August 2026; the goal is to finish before the spring 2027 herring run.",
     updates: [
       { date: "Aug 19, 2026", sort: 20260819, text: "Groundbreaking ceremony; construction begins" },
-      { date: "Mar 2026", sort: 20260316, text: "Construction funding secured, including a ~$1M anonymous gift" },
+      { date: "Mar 2026", sort: 20260316, text: "Construction funding secured, including a large anonymous gift" },
       { date: "FY24", sort: 20240201, text: "Design phase funded" },
     ],
     links: [
@@ -178,14 +172,13 @@ export const PROJECTS = [
     agency: "City DPW",
     category: "Water & Sewer",
     phase: 2,
-    cost: "$4,000,000",
     location: "North Woburn",
     coords: [42.5030, -71.1480], // North Woburn
     plain:
       "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year.",
     updates: [
-      { date: "FY25", sort: 20250101, text: "Construction phase begins (~$4M)" },
-      { date: "FY24", sort: 20240115, text: "$555K design work completed" },
+      { date: "FY25", sort: 20250101, text: "Construction phase begins" },
+      { date: "FY24", sort: 20240115, text: "Design work completed" },
     ],
     links: [],
     newsQuery: "North Woburn sewer",
@@ -197,11 +190,10 @@ export const PROJECTS = [
     agency: "City DPW",
     category: "Roads & Bridges",
     phase: 2,
-    cost: "$1,920,000",
     location: "Citywide",
     coords: null, // citywide
     plain:
-      "This year's road repaving and sidewalk replacement program: $1.67M in state Chapter 90 money plus $250K in city funds, with another $50K for ADA-compliant curb ramps.",
+      "This year's road repaving and sidewalk replacement program, paid for with state Chapter 90 road money plus city funds, including new ADA-compliant curb ramps.",
     updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
     links: [],
     newsQuery: "Woburn street paving sidewalks",
@@ -213,7 +205,6 @@ export const PROJECTS = [
     agency: "City Engineering",
     category: "Water & Sewer",
     phase: 2,
-    cost: "Ongoing",
     location: "Citywide",
     coords: null, // citywide
     plain:
@@ -229,7 +220,6 @@ export const PROJECTS = [
     agency: "City Recreation",
     category: "Parks & Climate",
     phase: 3,
-    cost: "~$1,350,000",
     location: "Green St, next to the Shamrock School",
     coords: [42.4755, -71.1445], // Green St pool (approximate)
     plain:
@@ -242,7 +232,7 @@ export const PROJECTS = [
       { label: "City: Green Street Spray Park", url: "https://woburnma.gov/government/recreation/green-street-spray-park/" },
     ],
     newsQuery: "Woburn Green Street pool splash park",
-    funding: "$481K state grant + city appropriations",
+    funding: "State grant + city appropriations",
   },
 ];
 

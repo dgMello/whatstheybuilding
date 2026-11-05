@@ -40,7 +40,7 @@ export default function ProjectCard({ p, defaultOpen = false }) {
         {p.name}
       </h3>
       <p style={{ margin: "0 0 2px", fontSize: 13, color: "#6B6F76" }}>
-        📍 {p.location} &nbsp;·&nbsp; 💰 {p.cost}
+        📍 {p.location}
       </p>
       <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.5, color: "#33363B" }}>{p.plain}</p>
       <PhaseRoad phase={p.phase} />

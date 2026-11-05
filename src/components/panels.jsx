@@ -69,7 +69,7 @@ export function AboutTab() {
         Woburn spends millions every year on roads, water, parks, and bridges — but finding out
         what's happening means digging through 90-page capital plan PDFs, council agendas, and
         scattered news posts. Woburn Works pulls it all into one place, in plain language, so
-        you can see what's being built, what it costs, and when it'll be done.
+        you can see what's being built, who's paying for it, and when it'll be done.
       </p>
       <SectionLabel>Where the data comes from</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
