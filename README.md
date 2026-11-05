@@ -41,6 +41,8 @@ All project data lives in `src/data/projects.js`. To add a project or post an up
 - MassDOT project database (state projects in Woburn)
 - Woburn Patch / Daily Times Chronicle for status news
 
+Each project has `coords: [lat, lng]` for its map pin (right-click a spot in Google Maps to copy them), or `coords: null` for citywide programs, which are listed in the map's "Citywide" panel.
+
 Update format: add an entry to the project's `updates` array with a human-readable `date`, a numeric `sort` key (YYYYMMDD), and plain-English `text`. Adjust `phase` (0=Planning, 1=Design, 2=Construction, 3=Complete) when status changes. Add source links to the project's `links` array as `{ label, url }` (city pages, council minutes, MassDOT listings, news articles) — they show under "Learn more" on the project card. Two links are generated automatically and need no upkeep: set `newsQuery` (search terms) for a live "Recent news coverage" Google News link, and `massdotProject` (MassDOT project file number) on state projects for a mass.gov search of that project's hearings and documents.
 
 ## Infrastructure as code (CloudFormation)
@@ -65,7 +67,7 @@ accounts, feedback forms, or tracking.
 Possible later additions:
 
 - **Analytics**: Plausible (a script tag in `index.html`) if you want visitor counts.
-- **Real map**: replace the stylized SVG in `MapView.jsx` with Mapbox GL once projects have real lat/lng coordinates.
+- **Exact locations**: most project `coords` are approximate (placed from addresses/landmarks in public documents) — refine them as you confirm sites.
 
 ## Structure
 
@@ -75,7 +77,8 @@ src/
   components/
     shared.jsx           ← Badge, PhaseRoad, SectionLabel
     ProjectCard.jsx
-    MapView.jsx          ← stylized SVG map of Woburn
+    MapView.jsx          ← Leaflet map (CARTO/OpenStreetMap tiles)
+    MapExplorer.jsx      ← map + project sidebar layout
     panels.jsx           ← UpdatesFeed, AboutTab
   App.jsx                ← tabs, filters, state
 ```

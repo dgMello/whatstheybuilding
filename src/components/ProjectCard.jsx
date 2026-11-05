@@ -2,8 +2,8 @@ import { useState } from "react";
 import { PHASE_COLORS, projectLinks } from "../data/projects.js";
 import { Badge, PhaseRoad, SectionLabel, condensed } from "./shared.jsx";
 
-export default function ProjectCard({ p }) {
-  const [open, setOpen] = useState(false);
+export default function ProjectCard({ p, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   const isState = p.agency === "MassDOT";
   const links = projectLinks(p);
   return (

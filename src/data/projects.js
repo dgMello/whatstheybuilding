@@ -19,20 +19,14 @@ export const PHASES = ["Planning", "Design", "Construction", "Complete"];
 export const PHASE_COLORS = ["#8A8F98", "#2B5D8C", "#E8630A", "#1F7A5C"];
 export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & Climate"];
 
-// Approximate positions on the stylized Woburn map (SVG viewBox 0 0 360 420).
-// When migrating to Mapbox, replace with real lat/lng per project.
-export const COORDS = {
-  1: { x: 180, y: 117 },
-  2: { x: 322, y: 117 },
-  3: { x: 46, y: 282 },
-  4: { x: 222, y: 62 },
-  5: { x: 66, y: 312 },
-  6: { x: 146, y: 300 },
-  7: { x: 202, y: 92 },
-  8: { x: 196, y: 232 },
-  9: { x: 166, y: 252 },
-  10: { x: 222, y: 244 },
-};
+// Map center (Woburn City Hall) and default zoom for the Leaflet map.
+export const WOBURN_CENTER = [42.4792, -71.1526];
+export const WOBURN_ZOOM = 13;
+
+// Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
+// for citywide programs (listed in a "Citywide" panel on the map instead).
+// Most are approximate, placed from the street address or landmark named in
+// public documents — refine them as better locations are confirmed.
 
 export const PROJECTS = [
   {
@@ -43,13 +37,21 @@ export const PROJECTS = [
     phase: 2,
     cost: "$22,000,000",
     location: "Water Treatment Plant",
+    coords: [42.4735, -71.1590], // Horn Pond Water Treatment Plant (5 Cove St)
     plain:
-      "The city's biggest project: rebuilding the water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Site work began March 2025 after the construction contract was awarded.",
+      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025; the plant is now expected to be fully running by fall 2026, a few months later than the original July target.",
     updates: [
+      { date: "2026", sort: 20260701, text: "Plant manager says the new treatment should be fully operational by fall 2026" },
+      { date: "Jan 2026", sort: 20260113, text: "New PFAS filters under construction at the plant" },
+      { date: "Sep 2025", sort: 20250904, text: "City notice: PFAS slightly above the state limit in July–August; upgrade targeted for July 2026" },
       { date: "Mar 2025", sort: 20250301, text: "Construction contract awarded; site work begins" },
       { date: "2024", sort: 20240601, text: "$2M in ARPA funds appropriated for design" },
     ],
-    links: [],
+    links: [
+      { label: "City: PFAS treatment plant site work begins (Mar 2025)", url: "https://woburnma.gov/news/2025/03/press-release-pfas-water-treatment-plant-site-work-begins/" },
+      { label: "Daily Times Chronicle: plant expected to go live in the fall", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_69cd2d3d-9931-49b4-bf60-ed62f62df651.html" },
+      { label: "City PFAS public notice (Sep 2025, PDF)", url: "https://woburnma.gov/wp-content/uploads/2025/09/Woburn-3347000-July-August-2025-PFAS6-Public-Education_Final_090425.pdf" },
+    ],
     newsQuery: "Woburn water treatment plant PFAS",
     funding: "Water/sewer debt + ARPA funds",
   },
@@ -58,53 +60,71 @@ export const PROJECTS = [
     name: "I-95 Northbound Lane Expansion",
     agency: "MassDOT",
     category: "Roads & Bridges",
-    phase: 0,
+    phase: 1,
     cost: "TBD",
-    location: "I-95 between I-93 interchange and North Ave (Wakefield) exit",
+    location: "I-95 NB from I-93 (Reading) to North Ave (Wakefield), ~1.7 miles",
+    coords: [42.5225, -71.1200], // I-95 NB east of the I-93 interchange
     plain:
-      "A state project to add a northbound travel lane on I-95. Still in early planning — no construction date yet, but expect long-term highway work when it starts.",
-    updates: [{ date: "2026", sort: 20260101, text: "Project in planning stages at MassDOT" }],
+      "A state project to ease the I-95 northbound bottleneck just past the I-93 cloverleaf: a fifth lane up to the Route 28 exit and a fourth lane on to North Ave, plus wider shoulders and new noise barriers. MassDOT presented the design in April 2026; no construction date has been announced.",
+    updates: [
+      { date: "Apr 9, 2026", sort: 20260409, text: "MassDOT holds virtual design public hearing" },
+      { date: "May 2024", sort: 20240515, text: "First public information meeting" },
+    ],
     massdotProject: "609527",
     links: [
       { label: "MassDOT design public hearing (Apr 2026)", url: "https://www.mass.gov/event/reading-stoneham-and-wakefield-improvements-on-i-95-northbound-04-09-2026" },
+      { label: "Hearing handout: project scope (PDF)", url: "https://www.mass.gov/doc/massdot-hearing-handout-reading-stoneham-wakefield-4926/download" },
     ],
     newsQuery: "I-95 northbound lane Woburn Wakefield",
     funding: "State (MassDOT)",
   },
   {
     id: 3,
-    name: "Bedford Rd / Cambridge Rd Traffic Signal",
+    name: "Cambridge Rd / Bedford Rd Intersection Rebuild",
     agency: "MassDOT",
     category: "Roads & Bridges",
     phase: 1,
-    cost: "State TIP funded",
-    location: "Bedford Rd & Cambridge Rd intersection",
+    cost: "~$3,800,000",
+    location: "Cambridge Rd (Rte 3) at Bedford Rd & S. Bedford St (Burlington line)",
+    coords: [42.4935, -71.1795], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St
     plain:
-      "A new traffic signal and intersection improvements at Bedford and Cambridge Roads. Design is progressing toward the 75% milestone under the state Transportation Improvement Plan.",
-    updates: [{ date: "2026", sort: 20260201, text: "Progressing toward 75% design" }],
+      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026; construction is tentatively expected to start around the end of 2026.",
+    updates: [
+      { date: "Fall 2026", sort: 20261001, text: "Construction tentatively expected to begin before 2027" },
+      { date: "2026", sort: 20260601, text: "Legislature passes bill letting MassDOT take needed easements (Ch. 173, Acts of 2026)" },
+      { date: "Mar 2024", sort: 20240327, text: "MassDOT design public hearing" },
+    ],
     massdotProject: "608067",
     links: [
+      { label: "Daily Times Chronicle: project could start before New Year", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_b8494cee-77db-4912-bc6c-f8595d4d4059.html" },
+      { label: "Legislature passes easement bill", url: "https://richhaggerty.com/legislature-passes-bill-clearing-way-for-cambridge-road-intersection-reconstruction-in-woburn-and-burlington/" },
       { label: "MassDOT design public hearing (Mar 2024)", url: "https://www.mass.gov/event/woburn-and-burlington-intersection-reconstruction-at-route-3-bedford-road-and-south-bedford-street-03-27-2024" },
     ],
     newsQuery: "Woburn Bedford Road Cambridge Road intersection",
-    funding: "State TIP",
+    funding: "State & federal (Boston MPO TIP)",
   },
   {
     id: 4,
     name: "New Boston Street Bridge",
-    agency: "City Engineering",
+    agency: "MassDOT",
     category: "Roads & Bridges",
-    phase: 2,
-    cost: "$238,000 (FY27 phase)",
-    location: "New Boston St, North Woburn",
+    phase: 3,
+    cost: "$23.6M (MassDOT) + $238K city (FY27)",
+    location: "New Boston St over the MBTA tracks, by Anderson RTC",
+    coords: [42.5215, -71.1420], // New Boston St bridge over the MBTA, by Anderson RTC
     plain:
-      "Continued work around the New Boston Street bridge site, reconnecting a key industrial-area route. The FY27 capital budget adds $238K for ongoing site work.",
+      "Done: New Boston Street crosses the railroad again for the first time since the 1970s, reconnecting North Woburn and Wilmington. The new bridge has two travel lanes, shoulders, and sidewalks. The city's FY27 budget adds $238K for follow-up work around the site.",
     updates: [
+      { date: "Oct 2026", sort: 20261015, text: "MassDOT ribbon cutting celebrates the completed bridge" },
+      { date: "Sep 3, 2026", sort: 20260903, text: "New bridge opens to traffic" },
       { date: "Jun 2026", sort: 20260615, text: "FY27 capital budget approves $238K for continued work" },
     ],
-    links: [],
+    links: [
+      { label: "MassDOT: ribbon cutting for the new bridge", url: "https://www.mass.gov/news/massdot-hosts-ribbon-cutting-to-celebrate-opening-of-new-boston-street-bridge" },
+      { label: "Advisory: bridge opens to travel", url: "https://www.wilmingtonma.gov/node/217066" },
+    ],
     newsQuery: "Woburn New Boston Street bridge",
-    funding: "City capital budget",
+    funding: "State/federal (MassDOT) + city capital budget",
   },
   {
     id: 5,
@@ -114,13 +134,17 @@ export const PROJECTS = [
     phase: 1,
     cost: "$2,000,000 (construction grant)",
     location: "Shaker Glen area",
+    coords: [42.4855, -71.1640], // 187 Cambridge Rd
     plain:
-      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park. Currently in design and permitting, with a 60% conceptual plan and alternatives on the table.",
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new active-recreation park next door has been under construction since January 2026.",
     updates: [
+      { date: "Jan 5, 2026", sort: 20260105, text: "Construction begins on the adjacent active-recreation park (done expected summer/fall 2026)" },
       { date: "2026", sort: 20260110, text: "In design and permitting; 60% conceptual plan" },
       { date: "Apr 2024", sort: 20240401, text: "Public meeting held; preliminary concepts shared" },
     ],
-    links: [],
+    links: [
+      { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
+    ],
     newsQuery: "Woburn Shaker Glen",
     funding: "$236K design grant + $2M construction grant",
   },
@@ -129,15 +153,24 @@ export const PROJECTS = [
     name: "Horn Pond Fish Ladder",
     agency: "City Engineering",
     category: "Parks & Climate",
-    phase: 1,
-    cost: "$900,000",
-    location: "Horn Pond",
+    phase: 2,
+    cost: "~$1M+ (grants + private gift)",
+    location: "Scalley Dam, Horn Pond",
+    coords: [42.4728, -71.1540], // Scalley Dam at the Horn Pond outlet
     plain:
-      "A fish ladder at Horn Pond so migrating fish like herring can pass the dam — part of the city's climate-resiliency work. Design funded by a $183K grant; $900K secured for construction.",
-    updates: [{ date: "FY24", sort: 20240201, text: "Design phase funded; construction grant secured" }],
-    links: [],
+      "A fish ladder at Horn Pond's Scalley Dam so river herring and eels can reach 100+ acres of spawning habitat — with viewpoints including an underwater viewing window. Ground broke in August 2026; the goal is to finish before the spring 2027 herring run.",
+    updates: [
+      { date: "Aug 19, 2026", sort: 20260819, text: "Groundbreaking ceremony; construction begins" },
+      { date: "Mar 2026", sort: 20260316, text: "Construction funding secured, including a ~$1M anonymous gift" },
+      { date: "FY24", sort: 20240201, text: "Design phase funded" },
+    ],
+    links: [
+      { label: "City: groundbreaking for new fish passage (Aug 2026)", url: "https://woburnma.gov/news/2026/08/city-of-woburn-and-mystic-river-watershed-association-host-groundbreaking-ceremony-for-new-fish-passage-at-horn-pond/" },
+      { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/horn-pond-fish-passage/" },
+      { label: "Mystic River Watershed Assn: construction funding secured", url: "https://mysticriver.org/news/2026/3/16/press-release-construction-funding-secured-for-horn-pond-fish-passage" },
+    ],
     newsQuery: "Woburn Horn Pond fish ladder",
-    funding: "State grants",
+    funding: "Industri-Plex settlement funds + federal NAWCA grant + private gift",
   },
   {
     id: 7,
@@ -147,6 +180,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "$4,000,000",
     location: "North Woburn",
+    coords: [42.5030, -71.1480], // North Woburn
     plain:
       "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year.",
     updates: [
@@ -165,6 +199,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "$1,920,000",
     location: "Citywide",
+    coords: null, // citywide
     plain:
       "This year's road repaving and sidewalk replacement program: $1.67M in state Chapter 90 money plus $250K in city funds, with another $50K for ADA-compliant curb ramps.",
     updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
@@ -180,6 +215,7 @@ export const PROJECTS = [
     phase: 2,
     cost: "Ongoing",
     location: "Citywide",
+    coords: null, // citywide
     plain:
       "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. Field work resumes Spring 2026.",
     updates: [{ date: "Spring 2026", sort: 20260401, text: "Work resumes after winter pause" }],
@@ -189,18 +225,24 @@ export const PROJECTS = [
   },
   {
     id: 10,
-    name: "Green Street Pool & Splash Park",
+    name: "Green Street Splash Pad",
     agency: "City Recreation",
     category: "Parks & Climate",
-    phase: 1,
-    cost: "Multi-source",
-    location: "Green St pool facility",
+    phase: 3,
+    cost: "~$1,350,000",
+    location: "Green St, next to the Shamrock School",
+    coords: [42.4755, -71.1445], // Green St pool (approximate)
     plain:
-      "Upgrades at the Green Street pool: a new splash park and bathroom improvements, part of a wider recreation package that also touches Ferullo Field and Woburn Center's pocket park.",
-    updates: [{ date: "2025", sort: 20250601, text: "Funded in 5-year capital improvement plan" }],
-    links: [],
+      "Done: the old Green Street pool was replaced with a splash pad and new ADA-accessible restrooms. Part of the former pool site is now a skateboard park.",
+    updates: [
+      { date: "Jun 2025", sort: 20250601, text: "Splash pad opens" },
+      { date: "2024", sort: 20240601, text: "Construction contract awarded" },
+    ],
+    links: [
+      { label: "City: Green Street Spray Park", url: "https://woburnma.gov/government/recreation/green-street-spray-park/" },
+    ],
     newsQuery: "Woburn Green Street pool splash park",
-    funding: "Capital improvement plan",
+    funding: "$481K state grant + city appropriations",
   },
 ];
 
