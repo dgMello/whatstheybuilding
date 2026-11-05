@@ -1,11 +1,72 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { PHASES, PHASE_COLORS } from "../data/projects.js";
-import MapView from "./MapView.jsx";
 import ProjectCard from "./ProjectCard.jsx";
 import { SectionLabel, condensed } from "./shared.jsx";
 
+// Mapbox GL is over 90% of the JS, so it loads as its own chunk: the project list
+// renders right away and the map fills in when it arrives.
+const MapView = lazy(() => import("./MapView.jsx"));
+
 // Map + sidebar fill the viewport below the header and filters on desktop.
 const PANEL_HEIGHT = "max(480px, calc(100vh - 380px))";
+
+function MapPlaceholder({ height, children }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        height,
+        padding: 16,
+        textAlign: "center",
+        fontSize: 14,
+        color: "#6B6F76",
+        border: "1px solid #D8D8D2",
+        borderRadius: 10,
+        background: "#E9EBE4",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Keeps the project list usable if the map can't load (failed chunk download,
+// a stale tab after a deploy, no WebGL) instead of blanking the whole page.
+class MapErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <MapPlaceholder height={this.props.height}>
+        <div>
+          The map couldn't load. The project list still works.{" "}
+          <button
+            onClick={() => window.location.reload()}
+            style={{
+              padding: 0,
+              border: "none",
+              background: "none",
+              fontFamily: "inherit",
+              fontSize: "inherit",
+              color: "#2B5D8C",
+              textDecoration: "underline",
+              cursor: "pointer",
+            }}
+          >
+            Reload
+          </button>
+        </div>
+      </MapPlaceholder>
+    );
+  }
+}
 
 function useWide(minWidth = 900) {
   const query = `(min-width: ${minWidth}px)`;
@@ -112,14 +173,13 @@ export default function MapExplorer({ projects, selected, onSelect }) {
     </div>
   );
 
+  const mapHeight = wide ? PANEL_HEIGHT : "56vh";
   const map = (
-    <MapView
-      projects={mapped}
-      citywide={citywide}
-      selected={selected}
-      onSelect={onSelect}
-      height={wide ? PANEL_HEIGHT : "56vh"}
-    />
+    <MapErrorBoundary height={mapHeight}>
+      <Suspense fallback={<MapPlaceholder height={mapHeight}>Loading map…</MapPlaceholder>}>
+        <MapView projects={mapped} citywide={citywide} selected={selected} onSelect={onSelect} height={mapHeight} />
+      </Suspense>
+    </MapErrorBoundary>
   );
 
   if (!wide) {
