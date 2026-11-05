@@ -58,6 +58,15 @@ aws cloudformation deploy \
   --parameter-overrides GitHubAccessToken=<github PAT with repo scope>
 ```
 
+## Map (Mapbox)
+
+The map uses Mapbox GL JS with a public access token committed in
+`src/components/MapView.jsx`. Public tokens are meant to ship in the browser;
+keep it locked down in Mapbox → Account → Tokens → URL restrictions:
+`https://woburnworks.com`, `https://www.woburnworks.com`, your
+`*.amplifyapp.com` preview URL, and `http://localhost:5173` for local dev.
+The free tier covers 50,000 map loads/month.
+
 ## Scope
 
 Deliberately minimal: a searchable list and map of projects with current
@@ -77,7 +86,7 @@ src/
   components/
     shared.jsx           ← Badge, PhaseRoad, SectionLabel
     ProjectCard.jsx
-    MapView.jsx          ← Leaflet map (CARTO/OpenStreetMap tiles)
+    MapView.jsx          ← Mapbox GL map
     MapExplorer.jsx      ← map + project sidebar layout
     panels.jsx           ← UpdatesFeed, AboutTab
   App.jsx                ← tabs, filters, state
