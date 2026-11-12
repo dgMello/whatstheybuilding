@@ -179,9 +179,10 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     } else if (projects.length > 0) {
       const bounds = new mapboxgl.LngLatBounds();
       projects.forEach((x) => bounds.extend(lngLat(pos(x))));
-      // Extra top/bottom padding keeps pins clear of the Citywide panel and legend.
+      // Extra top/bottom padding keeps pins clear of the Citywide panel and the
+      // legend (or the taller pin edit panel in edit mode).
       map.current.fitBounds(bounds, {
-        padding: { top: 130, left: 40, right: 60, bottom: 80 },
+        padding: { top: 130, left: 40, right: 60, bottom: EDIT_MODE ? 210 : 80 },
         maxZoom: 15,
         pitch: 0,
         bearing: 0,
