@@ -107,7 +107,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 3,
     location: "New Boston St over the MBTA tracks, by Anderson RTC",
-    coords: [42.5215, -71.1420], // New Boston St bridge over the MBTA, by Anderson RTC
+    coords: [42.52162, -71.14743], // New Boston St bridge over the MBTA — placed by hand on the map
     plain:
       "Done: New Boston Street crosses the railroad again for the first time since the 1970s, reconnecting North Woburn and Wilmington. The new bridge has two travel lanes, shoulders, and sidewalks. The city's FY27 budget also funds follow-up work around the site.",
     updates: [
@@ -129,7 +129,7 @@ export const PROJECTS = [
     category: "Parks & Climate",
     phase: 1,
     location: "Shaker Glen area",
-    coords: [42.4855, -71.1640], // 187 Cambridge Rd
+    coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
       "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new active-recreation park next door has been under construction since January 2026.",
     updates: [
