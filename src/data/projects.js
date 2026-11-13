@@ -220,8 +220,8 @@ export const PROJECTS = [
     agency: "City Recreation",
     category: "Parks & Climate",
     phase: 3,
-    location: "Green St, next to the Shamrock School",
-    coords: [42.4755, -71.1445], // Green St pool (approximate)
+    location: "60 Green St",
+    coords: [42.4760, -71.1401], // 60 Green St (Shamrock School address; school-point coords from City-data)
     plain:
       "Done: the old Green Street pool was replaced with a splash pad and new ADA-accessible restrooms. Part of the former pool site is now a skateboard park.",
     updates: [

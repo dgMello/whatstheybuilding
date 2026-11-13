@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { PHASES, PHASE_COLORS, WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import { PHASES, PHASE_COLORS, PROJECTS, WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
 
 // Mapbox *public* token — safe to ship in the browser bundle. It's restricted
 // to woburnworks.com (+ the Amplify preview URL) in the Mapbox account's token
@@ -16,6 +16,30 @@ const BASEMAP_CONFIG = { theme: "faded", lightPreset: "day", showPointOfInterest
 
 // Projects are stored as [lat, lng]; Mapbox wants [lng, lat].
 const lngLat = ([lat, lng]) => [lng, lat];
+
+// Pin edit mode: on in `npm run dev`, or on any deploy by adding ?edit to the
+// URL. Pins become draggable and a panel shows the new coords to paste into
+// src/data/projects.js. Moves are kept in this browser's localStorage only —
+// nothing is saved to the site.
+const EDIT_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has("edit");
+const EDIT_KEY = "ww-pin-edits";
+const round5 = (n) => Math.round(n * 1e5) / 1e5;
+
+function loadEdits() {
+  try {
+    return JSON.parse(localStorage.getItem(EDIT_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveEdits(edits) {
+  try {
+    localStorage.setItem(EDIT_KEY, JSON.stringify(edits));
+  } catch {
+    // Private mode / blocked storage: edits just won't survive a reload.
+  }
+}
 
 const PIN_CSS = `
   .ww-icon { width: 24px; height: 24px; cursor: pointer; } /* Mapbox positions it absolutely */
@@ -45,12 +69,15 @@ const PIN_CSS = `
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
   .ww-icon:hover .ww-label, .ww-icon.sel .ww-label { display: block; }
+  .ww-icon.edit { cursor: grab; }
+  .ww-icon.edit:active { cursor: grabbing; }
+  .ww-icon.moved .ww-pin { outline: 2px dashed #17191C; outline-offset: 3px; }
 `;
 
-function pinElement(p, sel, onClick) {
+function pinElement(p, sel, moved, onClick) {
   const c = PHASE_COLORS[p.phase];
   const el = document.createElement("div");
-  el.className = `ww-icon${sel ? " sel" : ""}`;
+  el.className = `ww-icon${sel ? " sel" : ""}${EDIT_MODE ? " edit" : ""}${moved ? " moved" : ""}`;
   el.title = p.name;
   el.setAttribute("role", "button");
   el.setAttribute("tabindex", "0");
@@ -62,6 +89,11 @@ function pinElement(p, sel, onClick) {
   el.querySelector(".ww-label").textContent = p.name;
   el.addEventListener("click", (e) => {
     e.stopPropagation();
+    // The click that ends a drag shouldn't also select/deselect the pin.
+    if (el.dataset.dragged) {
+      delete el.dataset.dragged;
+      return;
+    }
     onClick();
   });
   el.addEventListener("keydown", (e) => {
@@ -79,6 +111,15 @@ export default function MapView({ projects, citywide, selected, onSelect, height
   const markers = useRef([]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const [edits, setEdits] = useState(() => (EDIT_MODE ? loadEdits() : {}));
+  const editsRef = useRef(edits);
+  editsRef.current = edits;
+  const pos = (p) => editsRef.current[p.id] || p.coords;
+
+  const updateEdits = (next) => {
+    setEdits(next);
+    saveEdits(next);
+  };
 
   useEffect(() => {
     map.current = new mapboxgl.Map({
@@ -103,18 +144,26 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     };
   }, []);
 
-  // Redraw markers whenever the filtered list or selection changes.
+  // Redraw markers whenever the filtered list, selection, or pin edits change.
   useEffect(() => {
     markers.current.forEach((m) => m.remove());
     markers.current = projects.map((p) => {
       const sel = p.id === selected;
-      const m = new mapboxgl.Marker({ element: pinElement(p, sel, () => onSelectRef.current(sel ? null : p.id)) })
-        .setLngLat(lngLat(p.coords))
-        .addTo(map.current);
-      if (sel) m.getElement().style.zIndex = "2";
+      const el = pinElement(p, sel, !!edits[p.id], () => onSelectRef.current(sel ? null : p.id));
+      const m = new mapboxgl.Marker({ element: el, draggable: EDIT_MODE }).setLngLat(lngLat(pos(p))).addTo(map.current);
+      if (sel) el.style.zIndex = "2";
+      if (EDIT_MODE) {
+        m.on("dragstart", () => {
+          el.dataset.dragged = "1";
+        });
+        m.on("dragend", () => {
+          const { lat, lng } = m.getLngLat();
+          updateEdits({ ...editsRef.current, [p.id]: [round5(lat), round5(lng)] });
+        });
+      }
       return m;
     });
-  }, [projects, selected]);
+  }, [projects, selected, edits]);
 
   // Fly to the selected project (tilted, to show 3D buildings); otherwise frame
   // everything that's visible from straight overhead.
@@ -122,17 +171,18 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     const p = projects.find((x) => x.id === selected);
     if (p) {
       map.current.flyTo({
-        center: lngLat(p.coords),
+        center: lngLat(pos(p)),
         zoom: Math.max(map.current.getZoom(), 15.5),
         pitch: 50,
         duration: 1200,
       });
     } else if (projects.length > 0) {
       const bounds = new mapboxgl.LngLatBounds();
-      projects.forEach((x) => bounds.extend(lngLat(x.coords)));
-      // Extra top/bottom padding keeps pins clear of the Citywide panel and legend.
+      projects.forEach((x) => bounds.extend(lngLat(pos(x))));
+      // Extra top/bottom padding keeps pins clear of the Citywide panel and the
+      // legend (or the taller pin edit panel in edit mode).
       map.current.fitBounds(bounds, {
-        padding: { top: 130, left: 40, right: 60, bottom: 80 },
+        padding: { top: 130, left: 40, right: 60, bottom: EDIT_MODE ? 210 : 80 },
         maxZoom: 15,
         pitch: 0,
         bearing: 0,
@@ -208,7 +258,10 @@ export default function MapView({ projects, citywide, selected, onSelect, height
         </div>
       )}
 
-      {/* Sits above the Mapbox logo, which Mapbox's terms require in the bottom-left. */}
+      {EDIT_MODE ? (
+        <EditPanel edits={edits} onReset={() => updateEdits({})} />
+      ) : (
+      /* Sits above the Mapbox logo, which Mapbox's terms require in the bottom-left. */
       <div
         style={{
           position: "absolute",
@@ -231,6 +284,91 @@ export default function MapView({ projects, citywide, selected, onSelect, height
           </span>
         ))}
       </div>
+      )}
+    </div>
+  );
+}
+
+function EditPanel({ edits, onReset }) {
+  const [copied, setCopied] = useState(false);
+  // All moved pins, including ones hidden by the current filter.
+  const moved = PROJECTS.filter((p) => edits[p.id]);
+  const text = moved
+    .map((p) => `// ${p.name} (id ${p.id})\ncoords: [${edits[p.id][0]}, ${edits[p.id][1]}],`)
+    .join("\n");
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard blocked: the text is selectable in the box below.
+    }
+  };
+
+  const btn = {
+    flex: 1,
+    padding: "6px 0",
+    fontFamily: "inherit",
+    fontSize: 12.5,
+    fontWeight: 700,
+    border: "1px solid #D8D8D2",
+    borderRadius: 5,
+    cursor: "pointer",
+  };
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        bottom: 38,
+        right: 10,
+        width: "calc(100% - 20px)",
+        maxWidth: 340,
+        zIndex: 3,
+        background: "#FFFFFF",
+        borderTop: "4px solid #E8630A",
+        borderRadius: 8,
+        boxShadow: "0 2px 10px rgba(0,0,0,0.25)",
+        padding: "10px 12px",
+        fontSize: 12.5,
+        color: "#33363B",
+      }}
+    >
+      <div style={{ fontWeight: 700, color: "#17191C", marginBottom: 4 }}>✥ Pin edit mode</div>
+      {moved.length === 0 ? (
+        <div style={{ lineHeight: 1.45 }}>
+          Drag any pin to its correct spot (zoom in first for accuracy). New coordinates will show up here to copy.
+        </div>
+      ) : (
+        <>
+          <textarea
+            readOnly
+            value={text}
+            rows={Math.min(moved.length * 2, 8)}
+            onFocus={(e) => e.target.select()}
+            style={{
+              width: "100%",
+              fontFamily: "ui-monospace, Menlo, monospace",
+              fontSize: 11.5,
+              border: "1px solid #E4E4DF",
+              borderRadius: 4,
+              padding: 6,
+              resize: "none",
+              marginBottom: 6,
+            }}
+          />
+          <div style={{ display: "flex", gap: 6 }}>
+            <button onClick={copy} style={{ ...btn, background: "#17191C", color: "#F2B705", border: "none" }}>
+              {copied ? "Copied!" : `Copy ${moved.length} pin${moved.length === 1 ? "" : "s"}`}
+            </button>
+            <button onClick={onReset} style={{ ...btn, background: "#FAFAF8", color: "#33363B" }}>
+              Reset
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
