@@ -36,7 +36,7 @@ export const PROJECTS = [
     category: "Water & Sewer",
     phase: 2,
     location: "Water Treatment Plant",
-    coords: [42.4735, -71.1590], // Horn Pond Water Treatment Plant (5 Cove St)
+    coords: [42.46403, -71.15383], // Horn Pond Water Treatment Plant — placed by hand on the map
     plain:
       "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025; the plant is now expected to be fully running by fall 2026, a few months later than the original July target.",
     updates: [
@@ -61,7 +61,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 1,
     location: "I-95 NB from I-93 (Reading) to North Ave (Wakefield), ~1.7 miles",
-    coords: [42.5225, -71.1200], // I-95 NB east of the I-93 interchange
+    coords: [42.50268, -71.10728], // I-95 NB — placed by hand on the map
     plain:
       "A state project to ease the I-95 northbound bottleneck just past the I-93 cloverleaf: a fifth lane up to the Route 28 exit and a fourth lane on to North Ave, plus wider shoulders and new noise barriers. MassDOT presented the design in April 2026; no construction date has been announced.",
     updates: [
@@ -83,7 +83,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 1,
     location: "Cambridge Rd (Rte 3) at Bedford Rd & S. Bedford St (Burlington line)",
-    coords: [42.4935, -71.1795], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St
+    coords: [42.48004, -71.18543], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St — placed by hand on the map
     plain:
       "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026; construction is tentatively expected to start around the end of 2026.",
     updates: [
@@ -107,7 +107,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 3,
     location: "New Boston St over the MBTA tracks, by Anderson RTC",
-    coords: [42.5215, -71.1420], // New Boston St bridge over the MBTA, by Anderson RTC
+    coords: [42.52162, -71.14743], // New Boston St bridge over the MBTA — placed by hand on the map
     plain:
       "Done: New Boston Street crosses the railroad again for the first time since the 1970s, reconnecting North Woburn and Wilmington. The new bridge has two travel lanes, shoulders, and sidewalks. The city's FY27 budget also funds follow-up work around the site.",
     updates: [
@@ -129,7 +129,7 @@ export const PROJECTS = [
     category: "Parks & Climate",
     phase: 1,
     location: "Shaker Glen area",
-    coords: [42.4855, -71.1640], // 187 Cambridge Rd
+    coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
       "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new active-recreation park next door has been under construction since January 2026.",
     updates: [
@@ -150,7 +150,7 @@ export const PROJECTS = [
     category: "Parks & Climate",
     phase: 2,
     location: "Scalley Dam, Horn Pond",
-    coords: [42.4728, -71.1540], // Scalley Dam at the Horn Pond outlet
+    coords: [42.46538, -71.15181], // Scalley Dam at the Horn Pond outlet — placed by hand on the map
     plain:
       "A fish ladder at Horn Pond's Scalley Dam so river herring and eels can reach 100+ acres of spawning habitat — with viewpoints including an underwater viewing window. Ground broke in August 2026; the goal is to finish before the spring 2027 herring run.",
     updates: [
@@ -221,7 +221,7 @@ export const PROJECTS = [
     category: "Parks & Climate",
     phase: 3,
     location: "60 Green St",
-    coords: [42.4760, -71.1401], // 60 Green St (Shamrock School address; school-point coords from City-data)
+    coords: [42.47664, -71.14066], // 60 Green St — placed by hand on the map
     plain:
       "Done: the old Green Street pool was replaced with a splash pad and new ADA-accessible restrooms. Part of the former pool site is now a skateboard park.",
     updates: [
