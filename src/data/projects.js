@@ -38,7 +38,7 @@ export const PROJECTS = [
     location: "Water Treatment Plant",
     coords: [42.46403, -71.15383], // Horn Pond Water Treatment Plant — placed by hand on the map
     plain:
-      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025; the plant is now expected to be fully running by fall 2026, a few months later than the original July target.",
+      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025. The new treatment was expected to be fully running by fall 2026, a few months later than the original July target, but as of mid-November 2026 neither the city nor local news has announced that it's in use.",
     updates: [
       { date: "2026", sort: 20260701, text: "Plant manager says the new treatment should be fully operational by fall 2026" },
       { date: "Jan 2026", sort: 20260113, text: "New PFAS filters under construction at the plant" },
@@ -85,15 +85,17 @@ export const PROJECTS = [
     location: "Cambridge Rd (Rte 3) at Bedford Rd & S. Bedford St (Burlington line)",
     coords: [42.48004, -71.18543], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St — placed by hand on the map
     plain:
-      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026; construction is tentatively expected to start around the end of 2026.",
+      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026. The start date is uncertain: local news has said work could begin before 2027, while a state report cited in March 2026 pointed to early 2027, with about two years of construction.",
     updates: [
       { date: "Fall 2026", sort: 20261001, text: "Construction tentatively expected to begin before 2027" },
+      { date: "Mar 2026", sort: 20260326, text: "State report cited by Patch: construction to start in early 2027 and take about two years" },
       { date: "2026", sort: 20260601, text: "Legislature passes bill letting MassDOT take needed easements (Ch. 173, Acts of 2026)" },
       { date: "Mar 2024", sort: 20240327, text: "MassDOT design public hearing" },
     ],
     massdotProject: "608067",
     links: [
       { label: "Daily Times Chronicle: project could start before New Year", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_b8494cee-77db-4912-bc6c-f8595d4d4059.html" },
+      { label: "Patch: construction to start early 2027 (Mar 2026)", url: "https://patch.com/massachusetts/woburn/dangerous-crossroads-headed-reroute-here-s-look" },
       { label: "Legislature passes easement bill", url: "https://richhaggerty.com/legislature-passes-bill-clearing-way-for-cambridge-road-intersection-reconstruction-in-woburn-and-burlington/" },
       { label: "MassDOT design public hearing (Mar 2024)", url: "https://www.mass.gov/event/woburn-and-burlington-intersection-reconstruction-at-route-3-bedford-road-and-south-bedford-street-03-27-2024" },
     ],
