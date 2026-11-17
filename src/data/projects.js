@@ -38,7 +38,7 @@ export const PROJECTS = [
     location: "Water Treatment Plant",
     coords: [42.46403, -71.15383], // Horn Pond Water Treatment Plant — placed by hand on the map
     plain:
-      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025; the plant is now expected to be fully running by fall 2026, a few months later than the original July target.",
+      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025. The new treatment was expected to be fully running by fall 2026, a few months later than the original July target, but as of mid-November 2026 neither the city nor local news has announced that it's in use.",
     updates: [
       { date: "2026", sort: 20260701, text: "Plant manager says the new treatment should be fully operational by fall 2026" },
       { date: "Jan 2026", sort: 20260113, text: "New PFAS filters under construction at the plant" },
@@ -85,15 +85,17 @@ export const PROJECTS = [
     location: "Cambridge Rd (Rte 3) at Bedford Rd & S. Bedford St (Burlington line)",
     coords: [42.48004, -71.18543], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St — placed by hand on the map
     plain:
-      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026; construction is tentatively expected to start around the end of 2026.",
+      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026. The start date is uncertain: local news has said work could begin before 2027, while a state report cited in March 2026 pointed to early 2027, with about two years of construction.",
     updates: [
       { date: "Fall 2026", sort: 20261001, text: "Construction tentatively expected to begin before 2027" },
+      { date: "Mar 2026", sort: 20260326, text: "State report cited by Patch: construction to start in early 2027 and take about two years" },
       { date: "2026", sort: 20260601, text: "Legislature passes bill letting MassDOT take needed easements (Ch. 173, Acts of 2026)" },
       { date: "Mar 2024", sort: 20240327, text: "MassDOT design public hearing" },
     ],
     massdotProject: "608067",
     links: [
       { label: "Daily Times Chronicle: project could start before New Year", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_b8494cee-77db-4912-bc6c-f8595d4d4059.html" },
+      { label: "Patch: construction to start early 2027 (Mar 2026)", url: "https://patch.com/massachusetts/woburn/dangerous-crossroads-headed-reroute-here-s-look" },
       { label: "Legislature passes easement bill", url: "https://richhaggerty.com/legislature-passes-bill-clearing-way-for-cambridge-road-intersection-reconstruction-in-woburn-and-burlington/" },
       { label: "MassDOT design public hearing (Mar 2024)", url: "https://www.mass.gov/event/woburn-and-burlington-intersection-reconstruction-at-route-3-bedford-road-and-south-bedford-street-03-27-2024" },
     ],
@@ -131,14 +133,18 @@ export const PROJECTS = [
     location: "Shaker Glen area",
     coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
-      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new active-recreation park next door has been under construction since January 2026.",
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026; the city is weighing a brief soft opening of the playground before winter while the rest of the site is still being built.",
     updates: [
+      { date: "Nov 2026", sort: 20261101, text: "Recreation dept. says a soft opening of the Hurld Park playground is possible in 2–3 weeks if it can be done safely; the rest of the park is still under construction" },
+      { date: "Jul 2026", sort: 20260713, text: "Bedford Road closed for a week (Jul 13–17) to finish drainage work for the adjacent Hurld Park" },
       { date: "Jan 5, 2026", sort: 20260105, text: "Construction begins on the adjacent active-recreation park (done expected summer/fall 2026)" },
       { date: "2026", sort: 20260110, text: "In design and permitting; 60% conceptual plan" },
       { date: "Apr 2024", sort: 20240401, text: "Public meeting held; preliminary concepts shared" },
     ],
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
+      { label: "Daily Times Chronicle: city mulls soft opening of Hurld Park playground", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_d48a4262-72fb-4ffa-b29a-1fc695bae700.html" },
+      { label: "City DPW road work alerts (Hurld Park drainage closure, Jul 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
     ],
     newsQuery: "Woburn Shaker Glen",
     funding: "State design and construction grants",
@@ -154,6 +160,8 @@ export const PROJECTS = [
     plain:
       "A fish ladder at Horn Pond's Scalley Dam so river herring and eels can reach 100+ acres of spawning habitat — with viewpoints including an underwater viewing window. Ground broke in August 2026; the goal is to finish before the spring 2027 herring run.",
     updates: [
+      { date: "Nov 5, 2026", sort: 20261105, text: "Construction under way: city drone photo shows contractors preparing for the first concrete pour" },
+      { date: "Sep 2026", sort: 20260918, text: "Work begins expanding the Horn Pond parking lot on Lake Ave (about 30 more spaces) for expected visitors" },
       { date: "Aug 19, 2026", sort: 20260819, text: "Groundbreaking ceremony; construction begins" },
       { date: "Mar 2026", sort: 20260316, text: "Construction funding secured, including a large anonymous gift" },
       { date: "FY24", sort: 20240201, text: "Design phase funded" },
@@ -162,6 +170,8 @@ export const PROJECTS = [
       { label: "City: groundbreaking for new fish passage (Aug 2026)", url: "https://woburnma.gov/news/2026/08/city-of-woburn-and-mystic-river-watershed-association-host-groundbreaking-ceremony-for-new-fish-passage-at-horn-pond/" },
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/horn-pond-fish-passage/" },
       { label: "Mystic River Watershed Assn: construction funding secured", url: "https://mysticriver.org/news/2026/3/16/press-release-construction-funding-secured-for-horn-pond-fish-passage" },
+      { label: "City: adding 30 parking spaces at Horn Pond (Apr 2026)", url: "https://woburnma.gov/news/2026/04/city-of-woburn-to-add-30-parking-spaces-at-horn-pond/" },
+      { label: "City DPW road work alerts (Horn Pond parking lot, Sep 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
     ],
     newsQuery: "Woburn Horn Pond fish ladder",
     funding: "Industri-Plex settlement funds + federal NAWCA grant + private gift",
@@ -194,8 +204,14 @@ export const PROJECTS = [
     coords: null, // citywide
     plain:
       "This year's road repaving and sidewalk replacement program, paid for with state Chapter 90 road money plus city funds, including new ADA-compliant curb ramps.",
-    updates: [{ date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" }],
-    links: [],
+    updates: [
+      { date: "Sep 28, 2026", sort: 20260928, text: "Milling and repaving scheduled to start on 13 streets, including parts of Bedford Rd, Lawrence St, Mishawum Rd, and North Maple St" },
+      { date: "Aug 2026", sort: 20260819, text: "Repaving scheduled on Russell St, New Boston St (Merrimac to Presidential), and Pento Rd" },
+      { date: "Jun 2026", sort: 20260616, text: "City Council approves FY27 capital budget" },
+    ],
+    links: [
+      { label: "City DPW road work alerts (paving schedule)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
+    ],
     newsQuery: "Woburn street paving sidewalks",
     funding: "Chapter 90 (state) + city free cash",
   },
@@ -233,6 +249,47 @@ export const PROJECTS = [
     ],
     newsQuery: "Woburn Green Street pool splash park",
     funding: "State grant + city appropriations",
+  },
+  {
+    id: 11,
+    name: "Anderson RTC Pedestrian Bridge",
+    agency: "City Engineering",
+    category: "Roads & Bridges",
+    phase: 1,
+    location: "Between the Anderson RTC train station and New Boston St",
+    coords: [42.5195, -71.1425], // approximate; fix with ?edit
+    plain:
+      "A planned walking bridge linking the Anderson RTC commuter rail station to the New Boston Street area, so people can walk to the train without a long detour. The city is doing early (preliminary) design now so it's ready to build when construction money is found.",
+    updates: [
+      { date: "Sep 30, 2025", sort: 20250930, text: "State awards the city a MassWorks grant for the project" },
+      { date: "Jan 30, 2025", sort: 20250130, text: "City applies for a federal BUILD planning grant to design the bridge" },
+    ],
+    links: [
+      { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/pedestrian-bridge/" },
+      { label: "State MassWorks grant award letter (PDF)", url: "https://woburnma.gov/wp-content/uploads/2026/02/Woburn_00322.pdf" },
+      { label: "City BUILD planning grant application (PDF)", url: "https://woburnma.gov/wp-content/uploads/2026/02/Project-Description.pdf" },
+    ],
+    newsQuery: "Woburn Anderson RTC pedestrian bridge",
+    funding: "State MassWorks grant",
+  },
+  {
+    id: 12,
+    name: "Woburn Common Traffic Redesign",
+    agency: "City + MassDOT",
+    category: "Roads & Bridges",
+    phase: 0,
+    location: "Woburn Common: Main St (Rte 38), Pleasant St, Montvale Ave, Winn St",
+    coords: [42.4800, -71.1520], // approximate; fix with ?edit
+    plain:
+      "A planned rework of the streets and traffic circle around Woburn Common to improve traffic flow, pedestrian safety, and access to the Common. Construction is targeted for fiscal year 2029, and the city's new downtown zoning plan is being lined up with it.",
+    updates: [
+      { date: "Apr 8, 2026", sort: 20260408, text: "Public meeting on the downtown plan, which is being coordinated with the FY2029 traffic project" },
+    ],
+    links: [
+      { label: "City: Downtown Woburn Revitalization (FY2029 traffic project)", url: "https://woburnma.gov/government/planning-and-economic-development/downtown-woburn-revitalization-and-zoning-updat/" },
+    ],
+    newsQuery: "Woburn Common traffic rotary redesign",
+    funding: "Not yet confirmed",
   },
 ];
 
