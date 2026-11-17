@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { PHASES, PHASE_COLORS, PROJECTS, WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import ProjectCard from "./ProjectCard.jsx";
 
 // Mapbox *public* token — safe to ship in the browser bundle. It's restricted
 // to woburnworks.com (+ the Amplify preview URL) in the Mapbox account's token
@@ -142,6 +143,40 @@ export default function MapView({ projects, citywide, selected, onSelect, height
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
 
+  // Full-screen map: fills the window (CSS), and also enters true browser full
+  // screen where the Fullscreen API is supported (not on iPhone Safari).
+  const wrap = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  const toggleExpanded = () => {
+    if (!expanded) {
+      setExpanded(true);
+      wrap.current.requestFullscreen?.().catch(() => {});
+    } else {
+      setExpanded(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  };
+  useEffect(() => {
+    if (!expanded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setExpanded(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    // Esc in true full screen exits it without a keydown reaching the page.
+    const onFsChange = () => !document.fullscreenElement && setExpanded(false);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFsChange);
+    };
+  }, [expanded]);
+  const current = expanded ? [...projects, ...citywide].find((p) => p.id === selected) : null;
+
   const updateEdits = (next) => {
     setEdits(next);
     saveEdits(next);
@@ -214,7 +249,12 @@ export default function MapView({ projects, citywide, selected, onSelect, height
   useEffect(() => {
     const p = projects.find((x) => x.id === selected);
     if (p) {
+      // In full screen the project card floats over the map: keep the pin clear
+      // of it (above the card on narrow screens, left of it on wide ones).
+      const { clientWidth: w, clientHeight: h } = map.current.getContainer();
+      const offset = !expanded ? [0, 0] : w < 700 ? [0, -h * 0.28] : [-200, 0];
       map.current.flyTo({
+        offset,
         center: lngLat(pos(p)),
         // An area project zooms out enough to show its whole shaded area.
         zoom: p.areaRadius ? 13.25 : Math.max(map.current.getZoom(), 15.5),
@@ -234,21 +274,96 @@ export default function MapView({ projects, citywide, selected, onSelect, height
         duration: 1000,
       });
     }
-  }, [projects, selected]);
+  }, [projects, selected, expanded]);
 
   return (
     <div
+      ref={wrap}
       style={{
-        position: "relative",
-        height,
-        border: "1px solid #D8D8D2",
-        borderRadius: 10,
+        position: expanded ? "fixed" : "relative",
+        ...(expanded ? { inset: 0, zIndex: 2000 } : { height }),
+        border: expanded ? "none" : "1px solid #D8D8D2",
+        borderRadius: expanded ? 0 : 10,
         overflow: "hidden",
         background: "#E9EBE4",
       }}
     >
       <style>{PIN_CSS}</style>
       <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Map of Woburn projects" />
+
+      {/* Sits under Mapbox's zoom/compass control in the top-right corner. */}
+      <button
+        onClick={toggleExpanded}
+        aria-label={expanded ? "Exit full screen" : "Expand map to full screen"}
+        title={expanded ? "Exit full screen (Esc)" : "Full screen"}
+        style={{
+          position: "absolute",
+          top: 106,
+          right: 10,
+          zIndex: 2,
+          width: 29,
+          height: 29,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 0,
+          border: "none",
+          borderRadius: 4,
+          background: "#FFFFFF",
+          boxShadow: "0 0 0 2px rgba(0,0,0,0.1)",
+          cursor: "pointer",
+        }}
+      >
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#33363B" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          {expanded ? (
+            <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" />
+          ) : (
+            <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />
+          )}
+        </svg>
+      </button>
+
+      {/* In full screen the sidebar is hidden, so the selected project's card floats over the map. */}
+      {current && (
+        <div
+          style={{
+            position: "absolute",
+            right: 10,
+            bottom: 38,
+            zIndex: 4,
+            width: "calc(100% - 20px)",
+            maxWidth: 380,
+            maxHeight: "min(55%, calc(100% - 160px))",
+            overflowY: "auto",
+            borderRadius: 8,
+            boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
+          }}
+        >
+          <button
+            onClick={() => onSelect(null)}
+            aria-label="Close project details"
+            style={{
+              position: "sticky",
+              top: 8,
+              float: "right",
+              marginRight: 8,
+              zIndex: 1,
+              width: 28,
+              height: 28,
+              border: "none",
+              borderRadius: 999,
+              background: "rgba(23,25,28,0.75)",
+              color: "#FFFFFF",
+              fontSize: 16,
+              lineHeight: "28px",
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
+          <ProjectCard key={current.id} p={current} defaultOpen />
+        </div>
+      )}
 
       {citywide.length > 0 && (
         <div
