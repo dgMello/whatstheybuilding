@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { PHASES, PHASE_COLORS, PROJECTS, WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import ProjectCard from "./ProjectCard.jsx";
 
 // Mapbox *public* token — safe to ship in the browser bundle. It's restricted
 // to woburnworks.com (+ the Amplify preview URL) in the Mapbox account's token
@@ -24,6 +25,30 @@ const lngLat = ([lat, lng]) => [lng, lat];
 const EDIT_MODE = import.meta.env.DEV || new URLSearchParams(window.location.search).has("edit");
 const EDIT_KEY = "ww-pin-edits";
 const round5 = (n) => Math.round(n * 1e5) / 1e5;
+
+// Projects with `areaRadius` (meters) have no published exact location: the map
+// shades a circle of that radius around the pin to show the general area.
+function areaFeatures(projects, pos) {
+  return {
+    type: "FeatureCollection",
+    features: projects
+      .filter((p) => p.areaRadius)
+      .map((p) => {
+        const [lat, lng] = pos(p);
+        const dLat = p.areaRadius / 111320;
+        const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+        const ring = Array.from({ length: 65 }, (_, i) => {
+          const a = (i / 64) * 2 * Math.PI;
+          return [lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)];
+        });
+        return {
+          type: "Feature",
+          properties: { color: PHASE_COLORS[p.phase] },
+          geometry: { type: "Polygon", coordinates: [ring] },
+        };
+      }),
+  };
+}
 
 function loadEdits() {
   try {
@@ -115,6 +140,42 @@ export default function MapView({ projects, citywide, selected, onSelect, height
   const editsRef = useRef(edits);
   editsRef.current = edits;
   const pos = (p) => editsRef.current[p.id] || p.coords;
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
+
+  // Full-screen map: fills the window (CSS), and also enters true browser full
+  // screen where the Fullscreen API is supported (not on iPhone Safari).
+  const wrap = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  const toggleExpanded = () => {
+    if (!expanded) {
+      setExpanded(true);
+      wrap.current.requestFullscreen?.().catch(() => {});
+    } else {
+      setExpanded(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  };
+  useEffect(() => {
+    if (!expanded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setExpanded(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    // Esc in true full screen exits it without a keydown reaching the page.
+    const onFsChange = () => !document.fullscreenElement && setExpanded(false);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFsChange);
+    };
+  }, [expanded]);
+  const current = expanded ? [...projects, ...citywide].find((p) => p.id === selected) : null;
 
   const updateEdits = (next) => {
     setEdits(next);
@@ -130,7 +191,24 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     });
     map.current.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "top-right");
     map.current.on("style.load", () => {
-      Object.entries(BASEMAP_CONFIG).forEach(([k, v]) => map.current.setConfigProperty("basemap", k, v));
+      map.current.addSource("ww-areas", { type: "geojson", data: areaFeatures(projectsRef.current, pos) });
+      map.current.addLayer({
+        id: "ww-areas-fill",
+        type: "fill",
+        source: "ww-areas",
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.14 },
+      });
+      map.current.addLayer({
+        id: "ww-areas-line",
+        type: "line",
+        source: "ww-areas",
+        paint: { "line-color": ["get", "color"], "line-width": 2, "line-opacity": 0.6, "line-dasharray": [2, 2] },
+      });
+      try {
+        Object.entries(BASEMAP_CONFIG).forEach(([k, v]) => map.current.setConfigProperty("basemap", k, v));
+      } catch {
+        // Style without the Standard "basemap" import: keep its default look.
+      }
     });
     // Clicking empty map deselects; marker clicks are handled on the markers.
     map.current.on("click", (e) => {
@@ -163,6 +241,7 @@ export default function MapView({ projects, citywide, selected, onSelect, height
       }
       return m;
     });
+    map.current.getSource("ww-areas")?.setData(areaFeatures(projects, pos));
   }, [projects, selected, edits]);
 
   // Fly to the selected project (tilted, to show 3D buildings); otherwise frame
@@ -170,10 +249,16 @@ export default function MapView({ projects, citywide, selected, onSelect, height
   useEffect(() => {
     const p = projects.find((x) => x.id === selected);
     if (p) {
+      // In full screen the project card floats over the map: keep the pin clear
+      // of it (above the card on narrow screens, left of it on wide ones).
+      const { clientWidth: w, clientHeight: h } = map.current.getContainer();
+      const offset = !expanded ? [0, 0] : w < 700 ? [0, -h * 0.28] : [-200, 0];
       map.current.flyTo({
+        offset,
         center: lngLat(pos(p)),
-        zoom: Math.max(map.current.getZoom(), 15.5),
-        pitch: 50,
+        // An area project zooms out enough to show its whole shaded area.
+        zoom: p.areaRadius ? 13.25 : Math.max(map.current.getZoom(), 15.5),
+        pitch: p.areaRadius ? 20 : 50,
         duration: 1200,
       });
     } else if (projects.length > 0) {
@@ -189,21 +274,96 @@ export default function MapView({ projects, citywide, selected, onSelect, height
         duration: 1000,
       });
     }
-  }, [projects, selected]);
+  }, [projects, selected, expanded]);
 
   return (
     <div
+      ref={wrap}
       style={{
-        position: "relative",
-        height,
-        border: "1px solid #D8D8D2",
-        borderRadius: 10,
+        position: expanded ? "fixed" : "relative",
+        ...(expanded ? { inset: 0, zIndex: 2000 } : { height }),
+        border: expanded ? "none" : "1px solid #D8D8D2",
+        borderRadius: expanded ? 0 : 10,
         overflow: "hidden",
         background: "#E9EBE4",
       }}
     >
       <style>{PIN_CSS}</style>
       <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Map of Woburn projects" />
+
+      {/* Sits under Mapbox's zoom/compass control in the top-right corner. */}
+      <button
+        onClick={toggleExpanded}
+        aria-label={expanded ? "Exit full screen" : "Expand map to full screen"}
+        title={expanded ? "Exit full screen (Esc)" : "Full screen"}
+        style={{
+          position: "absolute",
+          top: 106,
+          right: 10,
+          zIndex: 2,
+          width: 29,
+          height: 29,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 0,
+          border: "none",
+          borderRadius: 4,
+          background: "#FFFFFF",
+          boxShadow: "0 0 0 2px rgba(0,0,0,0.1)",
+          cursor: "pointer",
+        }}
+      >
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#33363B" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          {expanded ? (
+            <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" />
+          ) : (
+            <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />
+          )}
+        </svg>
+      </button>
+
+      {/* In full screen the sidebar is hidden, so the selected project's card floats over the map. */}
+      {current && (
+        <div
+          style={{
+            position: "absolute",
+            right: 10,
+            bottom: 38,
+            zIndex: 4,
+            width: "calc(100% - 20px)",
+            maxWidth: 380,
+            maxHeight: "min(55%, calc(100% - 160px))",
+            overflowY: "auto",
+            borderRadius: 8,
+            boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
+          }}
+        >
+          <button
+            onClick={() => onSelect(null)}
+            aria-label="Close project details"
+            style={{
+              position: "sticky",
+              top: 8,
+              float: "right",
+              marginRight: 8,
+              zIndex: 1,
+              width: 28,
+              height: 28,
+              border: "none",
+              borderRadius: 999,
+              background: "rgba(23,25,28,0.75)",
+              color: "#FFFFFF",
+              fontSize: 16,
+              lineHeight: "28px",
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
+          <ProjectCard key={current.id} p={current} defaultOpen />
+        </div>
+      )}
 
       {citywide.length > 0 && (
         <div

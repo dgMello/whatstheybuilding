@@ -25,6 +25,8 @@ export const WOBURN_ZOOM = 13;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
 // for citywide programs (listed in a "Citywide" panel on the map instead).
+// Add `areaRadius` (meters) when only the general area is known: the map shades
+// a circle of that size around the pin instead of implying an exact spot.
 // Most are approximate, placed from the street address or landmark named in
 // public documents — refine them as better locations are confirmed.
 
@@ -182,8 +184,9 @@ export const PROJECTS = [
     agency: "City DPW",
     category: "Water & Sewer",
     phase: 2,
-    location: "North Woburn",
-    coords: [42.5030, -71.1480], // North Woburn
+    location: "North Woburn (general area; exact streets not published)",
+    coords: [42.5030, -71.1480], // center of the shaded area; North Woburn
+    areaRadius: 900, // meters; no published route, so the map shades the general area
     plain:
       "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year.",
     updates: [
@@ -257,7 +260,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 1,
     location: "Between the Anderson RTC train station and New Boston St",
-    coords: [42.5195, -71.1425], // approximate; fix with ?edit
+    coords: [42.5185, -71.14587], // placed by hand on the map
     plain:
       "A planned walking bridge linking the Anderson RTC commuter rail station to the New Boston Street area, so people can walk to the train without a long detour. The city is doing early (preliminary) design now so it's ready to build when construction money is found.",
     updates: [
