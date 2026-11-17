@@ -133,8 +133,9 @@ export const PROJECTS = [
     location: "Shaker Glen area",
     coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
-      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new active-recreation park next door has been under construction since January 2026.",
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026; the city is weighing a brief soft opening of the playground before winter while the rest of the site is still being built.",
     updates: [
+      { date: "Nov 2026", sort: 20261101, text: "Recreation dept. says a soft opening of the Hurld Park playground is possible in 2–3 weeks if it can be done safely; the rest of the park is still under construction" },
       { date: "Jul 2026", sort: 20260713, text: "Bedford Road closed for a week (Jul 13–17) to finish drainage work for the adjacent Hurld Park" },
       { date: "Jan 5, 2026", sort: 20260105, text: "Construction begins on the adjacent active-recreation park (done expected summer/fall 2026)" },
       { date: "2026", sort: 20260110, text: "In design and permitting; 60% conceptual plan" },
@@ -142,6 +143,7 @@ export const PROJECTS = [
     ],
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
+      { label: "Daily Times Chronicle: city mulls soft opening of Hurld Park playground", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_d48a4262-72fb-4ffa-b29a-1fc695bae700.html" },
       { label: "City DPW road work alerts (Hurld Park drainage closure, Jul 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
     ],
     newsQuery: "Woburn Shaker Glen",
