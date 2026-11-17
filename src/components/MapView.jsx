@@ -25,6 +25,30 @@ const EDIT_MODE = import.meta.env.DEV || new URLSearchParams(window.location.sea
 const EDIT_KEY = "ww-pin-edits";
 const round5 = (n) => Math.round(n * 1e5) / 1e5;
 
+// Projects with `areaRadius` (meters) have no published exact location: the map
+// shades a circle of that radius around the pin to show the general area.
+function areaFeatures(projects, pos) {
+  return {
+    type: "FeatureCollection",
+    features: projects
+      .filter((p) => p.areaRadius)
+      .map((p) => {
+        const [lat, lng] = pos(p);
+        const dLat = p.areaRadius / 111320;
+        const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+        const ring = Array.from({ length: 65 }, (_, i) => {
+          const a = (i / 64) * 2 * Math.PI;
+          return [lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)];
+        });
+        return {
+          type: "Feature",
+          properties: { color: PHASE_COLORS[p.phase] },
+          geometry: { type: "Polygon", coordinates: [ring] },
+        };
+      }),
+  };
+}
+
 function loadEdits() {
   try {
     return JSON.parse(localStorage.getItem(EDIT_KEY)) || {};
@@ -115,6 +139,8 @@ export default function MapView({ projects, citywide, selected, onSelect, height
   const editsRef = useRef(edits);
   editsRef.current = edits;
   const pos = (p) => editsRef.current[p.id] || p.coords;
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
 
   const updateEdits = (next) => {
     setEdits(next);
@@ -130,7 +156,24 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     });
     map.current.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "top-right");
     map.current.on("style.load", () => {
-      Object.entries(BASEMAP_CONFIG).forEach(([k, v]) => map.current.setConfigProperty("basemap", k, v));
+      map.current.addSource("ww-areas", { type: "geojson", data: areaFeatures(projectsRef.current, pos) });
+      map.current.addLayer({
+        id: "ww-areas-fill",
+        type: "fill",
+        source: "ww-areas",
+        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.14 },
+      });
+      map.current.addLayer({
+        id: "ww-areas-line",
+        type: "line",
+        source: "ww-areas",
+        paint: { "line-color": ["get", "color"], "line-width": 2, "line-opacity": 0.6, "line-dasharray": [2, 2] },
+      });
+      try {
+        Object.entries(BASEMAP_CONFIG).forEach(([k, v]) => map.current.setConfigProperty("basemap", k, v));
+      } catch {
+        // Style without the Standard "basemap" import: keep its default look.
+      }
     });
     // Clicking empty map deselects; marker clicks are handled on the markers.
     map.current.on("click", (e) => {
@@ -163,6 +206,7 @@ export default function MapView({ projects, citywide, selected, onSelect, height
       }
       return m;
     });
+    map.current.getSource("ww-areas")?.setData(areaFeatures(projects, pos));
   }, [projects, selected, edits]);
 
   // Fly to the selected project (tilted, to show 3D buildings); otherwise frame
@@ -172,8 +216,9 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     if (p) {
       map.current.flyTo({
         center: lngLat(pos(p)),
-        zoom: Math.max(map.current.getZoom(), 15.5),
-        pitch: 50,
+        // An area project zooms out enough to show its whole shaded area.
+        zoom: p.areaRadius ? 13.25 : Math.max(map.current.getZoom(), 15.5),
+        pitch: p.areaRadius ? 20 : 50,
         duration: 1200,
       });
     } else if (projects.length > 0) {
