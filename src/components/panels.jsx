@@ -77,6 +77,13 @@ export function AboutTab() {
         Plan · FY27 capital budget · MassDOT project database · City Council records and local
         news. Updated weekly by a human, not a bot. Each project links to its original sources.
       </p>
+      <SectionLabel>A note on accuracy</SectionLabel>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+        We work hard to keep this site accurate and up to date, but we can't guarantee every
+        detail. Schedules shift, plans change, news reports sometimes get ahead of official
+        decisions, and many map pins are approximate. Before relying on anything here, check the
+        project's linked sources or contact the City of Woburn for official information.
+      </p>
     </div>
   );
 }
