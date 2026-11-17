@@ -215,8 +215,9 @@ export default function App() {
         {tab === "about" && <AboutTab />}
 
         <p style={{ fontSize: 11.5, color: "#8A8F98", textAlign: "center", marginTop: 20, lineHeight: 1.5 }}>
-          Woburn Works · woburnworks.com · Data compiled from public City of Woburn and MassDOT
-          sources. Not affiliated with the City of Woburn.
+          Woburn Works · woburnworks.com · Data compiled from public City of Woburn, MassDOT, and
+          news sources. We do our best to keep it accurate, but can't guarantee it — check the
+          linked sources or the City for official information. Not affiliated with the City of Woburn.
         </p>
       </main>
 
