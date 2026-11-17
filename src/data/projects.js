@@ -257,7 +257,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 1,
     location: "Between the Anderson RTC train station and New Boston St",
-    coords: [42.5195, -71.1425], // approximate; fix with ?edit
+    coords: [42.5185, -71.14587], // placed by hand on the map
     plain:
       "A planned walking bridge linking the Anderson RTC commuter rail station to the New Boston Street area, so people can walk to the train without a long detour. The city is doing early (preliminary) design now so it's ready to build when construction money is found.",
     updates: [
