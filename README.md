@@ -75,7 +75,7 @@ accounts, feedback forms, or tracking.
 
 Possible later additions:
 
-- **Analytics**: Plausible (a script tag in `index.html`) if you want visitor counts.
+- **Analytics**: visits are counted with GoatCounter (dashboard: https://douglasmello.goatcounter.com). No cookies or personal data. Opening a project counts an anonymous `project-<id>` event so you can see which projects get the most interest. To keep your own visits out of the numbers, open `https://woburnworks.com/#toggle-goatcounter` once in each browser you use.
 - **Exact locations**: most project `coords` are approximate (placed from addresses/landmarks in public documents) — refine them as you confirm sites.
 
 ## Structure

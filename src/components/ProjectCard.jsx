@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PHASE_COLORS, projectLinks } from "../data/projects.js";
-import { Badge, PhaseRoad, SectionLabel, condensed } from "./shared.jsx";
+import { Badge, PhaseRoad, SectionLabel, condensed, track } from "./shared.jsx";
 
 export default function ProjectCard({ p, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -75,7 +75,10 @@ export default function ProjectCard({ p, defaultOpen = false }) {
         </div>
       )}
       <button
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) track(`project-${p.id}`, p.name);
+          setOpen(!open);
+        }}
         style={{
           ...condensed,
           width: "100%",

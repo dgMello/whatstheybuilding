@@ -84,6 +84,12 @@ export function AboutTab() {
         decisions, and many map pins are approximate. Before relying on anything here, check the
         project's linked sources or contact the City of Woburn for official information.
       </p>
+      <SectionLabel>Privacy</SectionLabel>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+        We count visits with GoatCounter to see how many people use the site and which projects
+        they look at. It uses no cookies and collects no personal information: no names, no
+        accounts, no tracking across other websites.
+      </p>
     </div>
   );
 }
