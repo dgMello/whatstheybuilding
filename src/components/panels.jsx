@@ -1,5 +1,5 @@
 import { PROJECTS } from "../data/projects.js";
-import { SectionLabel, condensed } from "./shared.jsx";
+import { CONTACT_EMAIL, SectionLabel, condensed } from "./shared.jsx";
 
 export function UpdatesFeed({ onJump }) {
   const feed = PROJECTS.flatMap((p) => p.updates.map((u) => ({ ...u, project: p }))).sort(
@@ -72,23 +72,32 @@ export function AboutTab() {
         you can see what's being built, who's paying for it, and when it'll be done.
       </p>
       <SectionLabel>Where the data comes from</SectionLabel>
-      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
         City of Woburn engineering department project listings · FY24–FY28 Capital Improvement
         Plan · FY27 capital budget · MassDOT project database · City Council records and local
         news. Updated weekly from public sources, with every change reviewed by a person before it goes live. Each project links to its original sources.
       </p>
       <SectionLabel>A note on accuracy</SectionLabel>
-      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
         We work hard to keep this site accurate and up to date, but we can't guarantee every
         detail. Schedules shift, plans change, news reports sometimes get ahead of official
         decisions, and many map pins are approximate. Before relying on anything here, check the
         project's linked sources or contact the City of Woburn for official information.
       </p>
       <SectionLabel>Privacy</SectionLabel>
-      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
         We count visits with GoatCounter to see how many people use the site and which projects
         they look at. It uses no cookies and collects no personal information: no names, no
         accounts, no tracking across other websites.
+      </p>
+      <SectionLabel>Contact</SectionLabel>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+        Spot a mistake, or know about a project we're missing? Email{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#2B5D8C" }}>
+          {CONTACT_EMAIL}
+        </a>
+        . We read everything, but may not be able to reply to every message. For official
+        information or anything urgent, contact the City of Woburn directly.
       </p>
     </div>
   );

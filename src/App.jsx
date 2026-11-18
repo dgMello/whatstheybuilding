@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { PROJECTS, CATEGORIES } from "./data/projects.js";
-import { condensed, track } from "./components/shared.jsx";
+import { CONTACT_EMAIL, condensed, track } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
 import MapExplorer from "./components/MapExplorer.jsx";
 import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
@@ -224,6 +224,11 @@ export default function App() {
           Woburn Works · woburnworks.com · Data compiled from public City of Woburn, MassDOT, and
           news sources. We do our best to keep it accurate, but can't guarantee it — check the
           linked sources or the City for official information. Not affiliated with the City of Woburn.
+          <br />
+          Corrections or tips:{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6B6F76" }}>
+            {CONTACT_EMAIL}
+          </a>
         </p>
       </main>
 

@@ -67,6 +67,15 @@ keep it locked down in Mapbox → Account → Tokens → URL restrictions:
 `*.amplifyapp.com` preview URL, and `http://localhost:5173` for local dev.
 The free tier covers 50,000 map loads/month.
 
+## Contact email
+
+`hello@woburnworks.com` is forwarded to the owner's inbox by [ImprovMX](https://improvmx.com)
+(the destination address is set in the ImprovMX dashboard). The DNS records it needs, MX, SPF,
+and a monitor-only DMARC record, are in `infra/template.yaml`. They apply when the domain's
+nameservers point at the Route 53 zone; if DNS is still hosted at GoDaddy, add the same
+records there instead. The address is defined once as `CONTACT_EMAIL` in
+`src/components/shared.jsx`.
+
 ## Scope
 
 Deliberately minimal: a searchable list and map of projects with current

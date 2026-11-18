@@ -2,6 +2,9 @@ import { PHASES, PHASE_COLORS } from "../data/projects.js";
 
 export const condensed = { fontFamily: "'Barlow Condensed', sans-serif" };
 
+// Public contact address (forwarded by ImprovMX; see infra/template.yaml).
+export const CONTACT_EMAIL = "hello@woburnworks.com";
+
 // Count an anonymous GoatCounter event (e.g. which project someone opened).
 // No-op if the script hasn't loaded or is blocked, and on localhost.
 export function track(path, title) {

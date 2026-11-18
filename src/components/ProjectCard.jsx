@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PHASE_COLORS, projectLinks } from "../data/projects.js";
-import { Badge, PhaseRoad, SectionLabel, condensed, track } from "./shared.jsx";
+import { Badge, CONTACT_EMAIL, PhaseRoad, SectionLabel, condensed, track } from "./shared.jsx";
 
 export default function ProjectCard({ p, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -72,6 +72,12 @@ export default function ProjectCard({ p, defaultOpen = false }) {
               ))}
             </div>
           )}
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`}
+            style={{ display: "inline-block", marginTop: 10, fontSize: 12.5, color: "#6B6F76" }}
+          >
+            Spot something wrong or out of date? Report a correction
+          </a>
         </div>
       )}
       <button
