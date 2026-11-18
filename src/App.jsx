@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PROJECTS, CATEGORIES } from "./data/projects.js";
-import { condensed } from "./components/shared.jsx";
+import { condensed, track } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
 import MapExplorer from "./components/MapExplorer.jsx";
 import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
@@ -11,6 +11,12 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("map");
   const [selected, setSelected] = useState(null);
+
+  // Count which projects people open on the map (anonymous; see About > Privacy).
+  useEffect(() => {
+    const p = selected && PROJECTS.find((x) => x.id === selected);
+    if (p) track(`project-${p.id}`, p.name);
+  }, [selected]);
 
   const jumpToProject = (id) => {
     setTab("projects");

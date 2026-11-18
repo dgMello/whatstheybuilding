@@ -2,6 +2,12 @@ import { PHASES, PHASE_COLORS } from "../data/projects.js";
 
 export const condensed = { fontFamily: "'Barlow Condensed', sans-serif" };
 
+// Count an anonymous GoatCounter event (e.g. which project someone opened).
+// No-op if the script hasn't loaded or is blocked, and on localhost.
+export function track(path, title) {
+  window.goatcounter?.count?.({ path, title, event: true });
+}
+
 export function Badge({ children, color, bg }) {
   return (
     <span

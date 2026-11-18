@@ -75,7 +75,7 @@ export function AboutTab() {
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
         City of Woburn engineering department project listings · FY24–FY28 Capital Improvement
         Plan · FY27 capital budget · MassDOT project database · City Council records and local
-        news. Updated weekly by a human, not a bot. Each project links to its original sources.
+        news. Updated weekly from public sources, with every change reviewed by a person before it goes live. Each project links to its original sources.
       </p>
       <SectionLabel>A note on accuracy</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
@@ -83,6 +83,12 @@ export function AboutTab() {
         detail. Schedules shift, plans change, news reports sometimes get ahead of official
         decisions, and many map pins are approximate. Before relying on anything here, check the
         project's linked sources or contact the City of Woburn for official information.
+      </p>
+      <SectionLabel>Privacy</SectionLabel>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
+        We count visits with GoatCounter to see how many people use the site and which projects
+        they look at. It uses no cookies and collects no personal information: no names, no
+        accounts, no tracking across other websites.
       </p>
     </div>
   );
