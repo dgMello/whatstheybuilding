@@ -49,7 +49,7 @@ Resources:
         Comment: Woburn Works — DNS (registration stays at GoDaddy)
 
   # -------------------------------------------------------------------- Email
-  # hello@woburnworks.com is forwarded by ImprovMX to the owner's inbox (set the
+  # info@woburnworks.com is forwarded by ImprovMX to the owner's inbox (set the
   # destination in the ImprovMX dashboard). These records only take effect if
   # the domain's nameservers point at this Route 53 zone; otherwise add the same
   # records wherever the domain's DNS is hosted (e.g. GoDaddy).
