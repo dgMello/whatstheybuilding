@@ -48,6 +48,47 @@ Resources:
       HostedZoneConfig:
         Comment: Woburn Works — DNS (registration stays at GoDaddy)
 
+  # -------------------------------------------------------------------- Email
+  # info@woburnworks.com is forwarded by ImprovMX to the owner's inbox (set the
+  # destination in the ImprovMX dashboard). These records only take effect if
+  # the domain's nameservers point at this Route 53 zone; otherwise add the same
+  # records wherever the domain's DNS is hosted (e.g. GoDaddy).
+  EmailMX:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Ref DomainName
+      Type: MX
+      TTL: "3600"
+      ResourceRecords:
+        - "10 mx1.improvmx.com."
+        - "20 mx2.improvmx.com."
+
+  # SPF: only ImprovMX may send mail as @woburnworks.com. The apex can hold just
+  # one TXT record set, so add any future apex TXT values (e.g. site
+  # verifications) to this list rather than creating a second record.
+  EmailSPF:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Ref DomainName
+      Type: TXT
+      TTL: "3600"
+      ResourceRecords:
+        - '"v=spf1 include:spf.improvmx.com ~all"'
+
+  # DMARC in monitor-only mode (p=none) so forwarded or "send as" mail is never
+  # blocked while things settle; tighten to p=quarantine once replies work.
+  EmailDMARC:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZone
+      Name: !Sub "_dmarc.${DomainName}"
+      Type: TXT
+      TTL: "3600"
+      ResourceRecords:
+        - '"v=DMARC1; p=none"'
+
   # ------------------------------------------------------------------ Amplify
   AmplifyApp:
     Type: AWS::Amplify::App
