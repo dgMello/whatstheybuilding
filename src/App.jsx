@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { PROJECTS, CATEGORIES } from "./data/projects.js";
+import { PROJECTS, CATEGORIES, LAST_REVIEWED, STALE_AFTER_DAYS } from "./data/projects.js";
 import { CONTACT_EMAIL, condensed, track } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
 import MapExplorer from "./components/MapExplorer.jsx";
 import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
+
+// Parse "YYYY-MM-DD" as a local date (new Date("YYYY-MM-DD") is UTC midnight,
+// which shows as the previous day in US time zones).
+const [ry, rm, rd] = LAST_REVIEWED.split("-").map(Number);
+const reviewedDate = new Date(ry, rm - 1, rd);
+const reviewedLabel = reviewedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-municipal-projects/";
 
 export default function App() {
   const [tab, setTab] = useState("projects");
@@ -42,6 +49,9 @@ export default function App() {
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
+  // Computed at render time, so the warning appears on its own once the data
+  // ages past STALE_AFTER_DAYS, with no rebuild or deploy needed.
+  const stale = (Date.now() - reviewedDate.getTime()) / 86400000 > STALE_AFTER_DAYS;
 
   const TABS = [
     ["projects", "Projects"],
@@ -108,6 +118,9 @@ export default function App() {
               </div>
             ))}
           </div>
+          <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
+            Project data last reviewed {reviewedLabel}
+          </p>
 
           <nav style={{ display: "flex", gap: 4, marginTop: 16 }}>
             {TABS.map(([key, label]) => (
@@ -136,6 +149,29 @@ export default function App() {
       </header>
 
       <main style={{ maxWidth: width, margin: "0 auto", padding: "16px 14px 40px" }}>
+        {stale && (
+          <div
+            role="status"
+            style={{
+              background: "#FFF4D6",
+              border: "1px solid #F2B705",
+              borderLeft: "4px solid #E8630A",
+              borderRadius: 8,
+              padding: "10px 14px",
+              marginBottom: 14,
+              fontSize: 13.5,
+              lineHeight: 1.5,
+              color: "#33363B",
+            }}
+          >
+            <strong>Heads up:</strong> this site hasn't been updated since {reviewedLabel}, so some
+            project information may be out of date. For current status, check the{" "}
+            <a href={CITY_PROJECTS_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#2B5D8C" }}>
+              City of Woburn's construction projects page
+            </a>
+            .
+          </div>
+        )}
         {tab === "projects" && (
           <>
             <input

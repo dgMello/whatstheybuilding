@@ -23,6 +23,13 @@ export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & C
 export const WOBURN_CENTER = [42.4792, -71.1526];
 export const WOBURN_ZOOM = 13;
 
+// The date a person last confirmed this data is current (YYYY-MM-DD). Bump it in
+// every weekly update PR, including "checked, no changes" weeks, since merging
+// that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
+// shows a banner warning that the information may be out of date.
+export const LAST_REVIEWED = "2026-11-17";
+export const STALE_AFTER_DAYS = 60;
+
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
 // for citywide programs (listed in a "Citywide" panel on the map instead).
 // Add `areaRadius` (meters) when only the general area is known: the map shades
