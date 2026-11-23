@@ -27,7 +27,7 @@ export const WOBURN_ZOOM = 13;
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
 // shows a banner warning that the information may be out of date.
-export const LAST_REVIEWED = "2026-11-17";
+export const LAST_REVIEWED = "2026-11-23";
 export const STALE_AFTER_DAYS = 60;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
@@ -142,8 +142,9 @@ export const PROJECTS = [
     location: "Shaker Glen area",
     coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
-      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026; the city is weighing a brief soft opening of the playground before winter while the rest of the site is still being built.",
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026. Its playground and walking path opened to the public on November 20, 2026, while other parts of the park are still being built.",
     updates: [
+      { date: "Nov 20, 2026", sort: 20261120, text: "Hurld Park playground and walking path open to the public; parts of the park are still under construction, and it will close for a few days for final parking lot paving" },
       { date: "Nov 2026", sort: 20261101, text: "Recreation dept. says a soft opening of the Hurld Park playground is possible in 2–3 weeks if it can be done safely; the rest of the park is still under construction" },
       { date: "Jul 2026", sort: 20260713, text: "Bedford Road closed for a week (Jul 13–17) to finish drainage work for the adjacent Hurld Park" },
       { date: "Jan 5, 2026", sort: 20260105, text: "Construction begins on the adjacent active-recreation park (done expected summer/fall 2026)" },
@@ -152,6 +153,7 @@ export const PROJECTS = [
     ],
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
+      { label: "City: Hurld Park (playground opening Nov 20, 2026)", url: "https://woburnma.gov/government/recreation/hurld-park-vision/" },
       { label: "Daily Times Chronicle: city mulls soft opening of Hurld Park playground", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_d48a4262-72fb-4ffa-b29a-1fc695bae700.html" },
       { label: "City DPW road work alerts (Hurld Park drainage closure, Jul 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
     ],
@@ -271,12 +273,14 @@ export const PROJECTS = [
     plain:
       "A planned walking bridge linking the Anderson RTC commuter rail station to the New Boston Street area, so people can walk to the train without a long detour. The city is doing early (preliminary) design now so it's ready to build when construction money is found.",
     updates: [
+      { date: "Feb 9, 2026", sort: 20260209, text: "City seeks consultants to design the footbridge; money to build it hasn't been identified yet" },
       { date: "Sep 30, 2025", sort: 20250930, text: "State awards the city a MassWorks grant for the project" },
       { date: "Jan 30, 2025", sort: 20250130, text: "City applies for a federal BUILD planning grant to design the bridge" },
     ],
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/pedestrian-bridge/" },
       { label: "State MassWorks grant award letter (PDF)", url: "https://woburnma.gov/wp-content/uploads/2026/02/Woburn_00322.pdf" },
+      { label: "Patch: city seeks designers for the footbridge (Feb 2026)", url: "https://patch.com/massachusetts/woburn/so-near-so-far-woburn-looks-bridge-gap-transit-center" },
       { label: "City BUILD planning grant application (PDF)", url: "https://woburnma.gov/wp-content/uploads/2026/02/Project-Description.pdf" },
     ],
     newsQuery: "Woburn Anderson RTC pedestrian bridge",
