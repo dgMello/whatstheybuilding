@@ -27,7 +27,7 @@ export const WOBURN_ZOOM = 13;
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
 // shows a banner warning that the information may be out of date.
-export const LAST_REVIEWED = "2026-11-23";
+export const LAST_REVIEWED = "2026-11-30";
 export const STALE_AFTER_DAYS = 60;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
@@ -303,6 +303,27 @@ export const PROJECTS = [
       { label: "City: Downtown Woburn Revitalization (FY2029 traffic project)", url: "https://woburnma.gov/government/planning-and-economic-development/downtown-woburn-revitalization-and-zoning-updat/" },
     ],
     newsQuery: "Woburn Common traffic rotary redesign",
+    funding: "Not yet confirmed",
+  },
+  {
+    id: 13,
+    name: "Presidential Way / New Boston St Intersection",
+    agency: "City of Woburn",
+    category: "Roads & Bridges",
+    phase: 1,
+    location: "Presidential Way at New Boston St / Woburn St (near the Wilmington line)",
+    coords: [42.5285, -71.1395], // approximate; fix with ?edit
+    plain:
+      "Rebuilding the intersection where Presidential Way meets New Boston Street in North Woburn: road improvements, new sidewalks and wheelchair-accessible curb ramps, and groundwork for a future traffic signal. The city is taking construction bids; no start date has been announced.",
+    updates: [
+      { date: "Nov 3, 2026", sort: 20261103, text: "City re-advertises the construction contract; bids due Nov 19" },
+      { date: "Aug 12, 2026", sort: 20260812, text: "City advertises the construction contract for bids" },
+    ],
+    links: [
+      { label: "City bid posting (Aug 2026): scope of work", url: "https://woburnma.gov/bid-postings/ifb-27-04-presidential-way-new-boston-street/" },
+      { label: "City bid posting: re-bid (Nov 2026)", url: "https://woburnma.gov/bid-postings/ifb-27-04-re-bid-of-presidential-way/" },
+    ],
+    newsQuery: "Woburn Presidential Way New Boston Street intersection",
     funding: "Not yet confirmed",
   },
 ];
