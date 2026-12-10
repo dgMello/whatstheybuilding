@@ -27,7 +27,7 @@ export const WOBURN_ZOOM = 13;
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
 // shows a banner warning that the information may be out of date.
-export const LAST_REVIEWED = "2026-11-23";
+export const LAST_REVIEWED = "2026-12-07";
 export const STALE_AFTER_DAYS = 60;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
@@ -142,8 +142,9 @@ export const PROJECTS = [
     location: "Shaker Glen area",
     coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
-      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026. Its playground and walking path opened to the public on November 20, 2026, while other parts of the park are still being built.",
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026. Its playground and walking path opened to the public on November 20, 2026, while other parts of the park are still being built; the city plans a grand opening in spring 2027 once the whole park is finished.",
     updates: [
+      { date: "Nov 2026", sort: 20261125, text: "Recreation director says a grand opening is planned for spring 2027, when the whole Hurld Park is finished; a later phase will restore wetlands at the back of the site" },
       { date: "Nov 20, 2026", sort: 20261120, text: "Hurld Park playground and walking path open to the public; parts of the park are still under construction, and it will close for a few days for final parking lot paving" },
       { date: "Nov 2026", sort: 20261101, text: "Recreation dept. says a soft opening of the Hurld Park playground is possible in 2–3 weeks if it can be done safely; the rest of the park is still under construction" },
       { date: "Jul 2026", sort: 20260713, text: "Bedford Road closed for a week (Jul 13–17) to finish drainage work for the adjacent Hurld Park" },
@@ -154,6 +155,7 @@ export const PROJECTS = [
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
       { label: "City: Hurld Park (playground opening Nov 20, 2026)", url: "https://woburnma.gov/government/recreation/hurld-park-vision/" },
+      { label: "Daily Times Chronicle: city opens new Hurld Park playground (Nov 2026)", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_905f1b8e-028e-41f6-9aeb-b8739adbc4b1.html" },
       { label: "Daily Times Chronicle: city mulls soft opening of Hurld Park playground", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_d48a4262-72fb-4ffa-b29a-1fc695bae700.html" },
       { label: "City DPW road work alerts (Hurld Park drainage closure, Jul 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
     ],
@@ -271,8 +273,10 @@ export const PROJECTS = [
     location: "Between the Anderson RTC train station and New Boston St",
     coords: [42.5185, -71.14587], // placed by hand on the map
     plain:
-      "A planned walking bridge linking the Anderson RTC commuter rail station to the New Boston Street area, so people can walk to the train without a long detour. The city is doing early (preliminary) design now so it's ready to build when construction money is found.",
+      "A planned walking bridge linking the Anderson RTC commuter rail station to the New Boston Street area, so people can walk to the train without a long detour. The city is doing early (preliminary) design now so it's ready to build when construction money is found. The mayor expects it to be built as part of a future redevelopment of the Anderson RTC site; a developer's plan backed by Massport in November 2026 shows a footbridge, but it's unclear who would pay for it.",
     updates: [
+      { date: "Nov 19, 2026", sort: 20261119, text: "Massport's board backs a developer's plan for the Anderson RTC site; its slides show a pedestrian bridge to New Boston St, but it's unclear who would pay for it" },
+      { date: "Nov 2026", sort: 20261103, text: "Mayor says the footbridge is still a city goal and expects it to be built as part of a future Anderson RTC redevelopment" },
       { date: "Feb 9, 2026", sort: 20260209, text: "City seeks consultants to design the footbridge; money to build it hasn't been identified yet" },
       { date: "Sep 30, 2025", sort: 20250930, text: "State awards the city a MassWorks grant for the project" },
       { date: "Jan 30, 2025", sort: 20250130, text: "City applies for a federal BUILD planning grant to design the bridge" },
@@ -280,6 +284,8 @@ export const PROJECTS = [
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/pedestrian-bridge/" },
       { label: "State MassWorks grant award letter (PDF)", url: "https://woburnma.gov/wp-content/uploads/2026/02/Woburn_00322.pdf" },
+      { label: "Daily Times Chronicle: Massport backs Anderson RTC redevelopment plan (Nov 2026)", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_bac3f54d-0122-481e-ad33-8bd86029a32b.html" },
+      { label: "Daily Times Chronicle: mayor on future Anderson RTC connections (Nov 2026)", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_f0eb3b5c-6e82-4fdf-adcc-7d6e14ee8454.html" },
       { label: "Patch: city seeks designers for the footbridge (Feb 2026)", url: "https://patch.com/massachusetts/woburn/so-near-so-far-woburn-looks-bridge-gap-transit-center" },
       { label: "City BUILD planning grant application (PDF)", url: "https://woburnma.gov/wp-content/uploads/2026/02/Project-Description.pdf" },
     ],
@@ -303,6 +309,27 @@ export const PROJECTS = [
       { label: "City: Downtown Woburn Revitalization (FY2029 traffic project)", url: "https://woburnma.gov/government/planning-and-economic-development/downtown-woburn-revitalization-and-zoning-updat/" },
     ],
     newsQuery: "Woburn Common traffic rotary redesign",
+    funding: "Not yet confirmed",
+  },
+  {
+    id: 13,
+    name: "Presidential Way / New Boston St Intersection",
+    agency: "City of Woburn",
+    category: "Roads & Bridges",
+    phase: 1,
+    location: "Presidential Way at New Boston St / Woburn St (near the Wilmington line)",
+    coords: [42.5285, -71.1395], // approximate; fix with ?edit
+    plain:
+      "Rebuilding the intersection where Presidential Way meets New Boston Street in North Woburn: road improvements, new sidewalks and wheelchair-accessible curb ramps, and groundwork for a future traffic signal. The city is taking construction bids; no start date has been announced.",
+    updates: [
+      { date: "Nov 3, 2026", sort: 20261103, text: "City re-advertises the construction contract; bids due Nov 19" },
+      { date: "Aug 12, 2026", sort: 20260812, text: "City advertises the construction contract for bids" },
+    ],
+    links: [
+      { label: "City bid posting (Aug 2026): scope of work", url: "https://woburnma.gov/bid-postings/ifb-27-04-presidential-way-new-boston-street/" },
+      { label: "City bid posting: re-bid (Nov 2026)", url: "https://woburnma.gov/bid-postings/ifb-27-04-re-bid-of-presidential-way/" },
+    ],
+    newsQuery: "Woburn Presidential Way New Boston Street intersection",
     funding: "Not yet confirmed",
   },
 ];
