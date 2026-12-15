@@ -318,7 +318,7 @@ export const PROJECTS = [
     category: "Roads & Bridges",
     phase: 1,
     location: "Presidential Way at New Boston St / Woburn St (near the Wilmington line)",
-    coords: [42.5285, -71.1395], // approximate; fix with ?edit
+    coords: [42.52456, -71.14811], // Presidential Way at New Boston St — placed by hand by the owner
     plain:
       "Rebuilding the intersection where Presidential Way meets New Boston Street in North Woburn: road improvements, new sidewalks and wheelchair-accessible curb ramps, and groundwork for a future traffic signal. The city is taking construction bids; no start date has been announced.",
     updates: [
