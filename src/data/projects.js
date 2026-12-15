@@ -339,7 +339,7 @@ export const PROJECTS = [
     category: "Parks & Climate",
     phase: 1,
     location: "Library Park, beside the police station",
-    coords: [42.4823, -71.1555], // approximate; fix with ?edit
+    coords: [42.48041, -71.15637], // Library Park — placed by hand (owner's Google Maps pin)
     plain:
       "Replacing the older playground at Library Park with a new all-inclusive one: play equipment for kids of all abilities, including children with disabilities, and fully accessible walkways. The design is done and a state grant covers part of the cost, but the city still has to find the rest of the money, so no construction date is set.",
     updates: [
