@@ -27,7 +27,7 @@ export const WOBURN_ZOOM = 13;
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
 // shows a banner warning that the information may be out of date.
-export const LAST_REVIEWED = "2026-12-07";
+export const LAST_REVIEWED = "2026-12-14";
 export const STALE_AFTER_DAYS = 60;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
@@ -331,6 +331,28 @@ export const PROJECTS = [
     ],
     newsQuery: "Woburn Presidential Way New Boston Street intersection",
     funding: "Not yet confirmed",
+  },
+  {
+    id: 14,
+    name: "Library Park Inclusive Playground",
+    agency: "City Recreation",
+    category: "Parks & Climate",
+    phase: 1,
+    location: "Library Park, beside the police station",
+    coords: [42.48041, -71.15637], // Library Park — placed by hand (owner's Google Maps pin)
+    plain:
+      "Replacing the older playground at Library Park with a new all-inclusive one: play equipment for kids of all abilities, including children with disabilities, and fully accessible walkways. The design is done and a state grant covers part of the cost, but the city still has to find the rest of the money, so no construction date is set.",
+    updates: [
+      { date: "Dec 1, 2026", sort: 20261201, text: "City Council accepts a state PARC grant for the playground; money for the rest of the project hasn't been identified yet" },
+      { date: "Oct 2026", sort: 20261001, text: "City learns it won a state PARC park grant for the project" },
+      { date: "Jan–May 2026", sort: 20260122, text: "Recreation Dept. holds three public meetings (Jan 22 to May) to gather input on the design" },
+    ],
+    links: [
+      { label: "Daily Times Chronicle: Council accepts grant for new Library Park playground (Dec 2026)", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_8fbe3527-aa43-444e-a02a-6889c3d2eb1c.html" },
+      { label: "Recreation Dept.: community meeting 3 design boards (May 2026, PDF)", url: "https://woburnma.myrec.com/forms/6820_library_park__community_meeting_3_boards__for_web__20260513.pdf" },
+    ],
+    newsQuery: "Woburn Library Park playground",
+    funding: "State PARC grant (rest not yet identified)",
   },
 ];
 
