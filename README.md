@@ -93,7 +93,9 @@ Warning or Watch, Blizzard Warning, Winter Weather Advisory, Snow Squall Warning
 or Ice Storm Warning that has started (or starts within 6 hours) opens reporting
 until about 24 hours after the alert ends. Between storms the tab shows a
 "bookmark this for the next storm" card, and the API refuses reports.
-`woburnworks.com/#snow` opens the Snow tab directly.
+`woburnworks.com/#snow` opens the Snow tab directly. While a storm is on, every
+page shows a bright yellow banner linking to the Snow tab, the Snow tab button
+turns yellow, and the Snow card moves to the top of the Home page.
 
 To force it open or closed, for example for a storm without an alert:
 ```bash
@@ -161,7 +163,9 @@ src/
     ProjectCard.jsx
     MapView.jsx          ← Mapbox GL map
     MapExplorer.jsx      ← map + project sidebar layout
-    panels.jsx           ← UpdatesFeed, AboutTab
+    HomeTab.jsx          ← Home: section cards + latest updates
+    useStorm.js          ← is a storm on? (header banner, Home)
+    panels.jsx           ← UpdatesFeed (Projects › Updates, Home), AboutTab
     ParksTab.jsx         ← Parks tab: filters, park list, park card
     ParksMap.jsx         ← parks as dots + shaded outlines
     pinEdit.jsx          ← pin edit mode shared by the maps

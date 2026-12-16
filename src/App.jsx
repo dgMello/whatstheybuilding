@@ -4,6 +4,9 @@ import { CONTACT_EMAIL, condensed, track } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
 import MapExplorer from "./components/MapExplorer.jsx";
 import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
+import HomeTab from "./components/HomeTab.jsx";
+import { useStorm } from "./components/useStorm.js";
+import { PARKS } from "./data/parks.js";
 
 // Parse "YYYY-MM-DD" as a local date (new Date("YYYY-MM-DD") is UTC midnight,
 // which shows as the previous day in US time zones).
@@ -16,28 +19,50 @@ const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-
 const PlowTracker = lazy(() => import("./components/PlowTracker.jsx"));
 const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
 
-// Each tab (except Projects, the default) has a link: woburnworks.com/#snow
-// opens the Snow tab, so it can be bookmarked for the next storm.
-const TAB_HASHES = { updates: "updates", parks: "parks", snow: "plow", about: "about" };
-const tabFromHash = () => TAB_HASHES[window.location.hash.slice(1)] || "projects";
+// Each tab has a link (Home has none): woburnworks.com/#snow opens the Snow
+// tab, so it can be bookmarked for the next storm. #updates is the Projects
+// tab's Updates view (it used to be its own tab, so old links keep working).
+const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", snow: "plow", about: "about" };
+const hashName = () => window.location.hash.slice(1);
+const tabFromHash = () => TAB_HASHES[hashName()] || "home";
+
+const parkCount = (test) => PARKS.filter(test).length;
+const PARK_STATS = {
+  parks: PARKS.length,
+  playgrounds: parkCount((p) => p.amenities.includes("playground")),
+  splashPads: parkCount((p) => p.amenities.includes("splash pad")),
+  trails: parkCount((p) => p.amenities.includes("trails")),
+  conservation: parkCount((p) => p.type === "conservation"),
+};
 
 export default function App() {
-  const [tab, setTabState] = useState(tabFromHash);
-  const setTab = (t) => {
-    setTabState(t);
-    const hash = Object.keys(TAB_HASHES).find((h) => TAB_HASHES[h] === t);
+  const [tab, setTab] = useState(tabFromHash);
+  const [cat, setCat] = useState("All");
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState(() => (hashName() === "updates" ? "updates" : "map"));
+  const storm = useStorm();
+
+  // Keep the URL's #link in step with the tab (replaceState: no history spam,
+  // and it doesn't fire hashchange).
+  useEffect(() => {
+    const hash = tab === "home" ? "" : tab === "plow" ? "snow" : tab === "projects" && view === "updates" ? "updates" : tab;
     const { pathname, search } = window.location;
     window.history.replaceState(null, "", hash ? `#${hash}` : pathname + search);
-  };
+  }, [tab, view]);
   // Following a #link while the page is already open.
   useEffect(() => {
-    const onHash = () => setTabState(tabFromHash());
+    const onHash = () => {
+      setTab(tabFromHash());
+      if (hashName() === "updates") setView("updates");
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  const [cat, setCat] = useState("All");
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState("map");
+  const go = (t, v) => {
+    setTab(t);
+    if (v) setView(v);
+    window.scrollTo(0, 0);
+  };
   const [selected, setSelected] = useState(null);
 
   // Count which projects people open on the map (anonymous; see About > Privacy).
@@ -66,7 +91,7 @@ export default function App() {
   );
 
   // The map view gets a wider layout so the map and sidebar fit side by side.
-  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" ? 1180 : 640;
+  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "home" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
@@ -75,12 +100,35 @@ export default function App() {
   const stale = (Date.now() - reviewedDate.getTime()) / 86400000 > STALE_AFTER_DAYS;
 
   const TABS = [
+    ["home", "Home"],
     ["projects", "Projects"],
-    ["updates", "Updates"],
     ["parks", "Parks"],
     ["plow", "❄ Snow"],
     ["about", "About"],
   ];
+  const stormOpen = !!storm?.active;
+
+  // Header numbers: the Projects and Parks tabs show only their own; every
+  // other tab shows a mix.
+  const projectStats = [
+    [PROJECTS.length, "tracked projects"],
+    [active, "under construction"],
+    [complete, "completed"],
+  ];
+  const headerStats =
+    tab === "projects"
+      ? projectStats
+      : tab === "parks"
+        ? [
+            [PARK_STATS.parks, "parks & open spaces"],
+            [PARK_STATS.playgrounds, "playgrounds"],
+            [PARK_STATS.conservation, "conservation areas"],
+          ]
+        : [
+            [PROJECTS.length, "tracked projects"],
+            [active, "under construction"],
+            [PARK_STATS.parks, "parks & open spaces"],
+          ];
 
   return (
     <div style={{ minHeight: "100vh", background: "#F2F2ED", fontFamily: "'Public Sans', system-ui, sans-serif" }}>
@@ -90,6 +138,30 @@ export default function App() {
         button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #E8630A; outline-offset: 2px; }
       `}</style>
 
+      {stormOpen && tab !== "plow" && (
+        <button
+          onClick={() => go("plow")}
+          style={{
+            display: "block",
+            width: "100%",
+            background: "#F2B705",
+            border: "none",
+            borderBottom: "2px solid #17191C",
+            padding: "11px 18px",
+            fontFamily: "inherit",
+            color: "#17191C",
+            cursor: "pointer",
+          }}
+        >
+          <span style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px", maxWidth: width, margin: "0 auto", textAlign: "left" }}>
+            <span style={{ ...condensed, fontSize: 19, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+              ❄ {storm.event || "Snow storm"}
+            </span>
+            <span style={{ fontSize: 14, fontWeight: 600 }}>Is your street plowed? Neighbors are reporting now.</span>
+            <span style={{ fontSize: 14, fontWeight: 800, textDecoration: "underline" }}>Check or report your street →</span>
+          </span>
+        </button>
+      )}
       <header style={{ background: "#17191C", padding: "22px 18px 0", borderBottom: "5px solid #E8630A" }}>
         <div style={{ maxWidth: width, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -133,26 +205,24 @@ export default function App() {
           </div>
 
           <div style={{ display: "flex", gap: 18, marginTop: 16 }}>
-            {[
-              [PROJECTS.length, "tracked projects"],
-              [active, "under construction"],
-              [complete, "completed"],
-            ].map(([num, label]) => (
+            {headerStats.map(([num, label]) => (
               <div key={label}>
                 <div style={{ ...condensed, fontSize: 24, fontWeight: 800, color: "#F2B705", lineHeight: 1 }}>{num}</div>
                 <div style={{ fontSize: 11.5, color: "#B9BDC2", marginTop: 2 }}>{label}</div>
               </div>
             ))}
           </div>
-          <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
-            Project data last reviewed {reviewedLabel}
-          </p>
+          {tab !== "parks" && (
+            <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
+              Project data last reviewed {reviewedLabel}
+            </p>
+          )}
 
           <nav style={{ display: "flex", gap: 2, marginTop: 16, overflowX: "auto" }}>
             {TABS.map(([key, label]) => (
               <button
                 key={key}
-                onClick={() => setTab(key)}
+                onClick={() => go(key)}
                 style={{
                   ...condensed,
                   // Shrinks a little on phones so all the tabs fit on one row.
@@ -164,12 +234,14 @@ export default function App() {
                   whiteSpace: "nowrap",
                   border: "none",
                   borderRadius: "6px 6px 0 0",
-                  background: tab === key ? "#F2F2ED" : "transparent",
-                  color: tab === key ? "#17191C" : "#B9BDC2",
+                  // During a storm the Snow tab lights up so it can't be missed.
+                  background: tab === key ? "#F2F2ED" : key === "plow" && stormOpen ? "#F2B705" : "transparent",
+                  color: tab === key || (key === "plow" && stormOpen) ? "#17191C" : "#B9BDC2",
                   cursor: "pointer",
                 }}
               >
                 {label}
+                {key === "plow" && stormOpen && " · Live"}
               </button>
             ))}
           </nav>
@@ -200,6 +272,15 @@ export default function App() {
             .
           </div>
         )}
+        {tab === "home" && (
+          <HomeTab
+            stats={{ projects: PROJECTS.length, underConstruction: active, complete, ...PARK_STATS }}
+            storm={storm}
+            onGo={go}
+            onJump={jumpToProject}
+          />
+        )}
+
         {tab === "projects" && (
           <>
             <input
@@ -244,7 +325,11 @@ export default function App() {
             </div>
 
             <div style={{ display: "flex", background: "#E4E4DF", borderRadius: 8, padding: 3, marginBottom: 12 }}>
-              {["map", "list"].map((v) => (
+              {[
+                ["map", "◆ Map"],
+                ["list", "☰ List"],
+                ["updates", "↻ Updates"],
+              ].map(([v, label]) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
@@ -263,7 +348,7 @@ export default function App() {
                     cursor: "pointer",
                   }}
                 >
-                  {v === "list" ? "☰ List" : "◆ Map"}
+                  {label}
                 </button>
               ))}
             </div>
@@ -274,13 +359,17 @@ export default function App() {
               </div>
             ) : view === "map" ? (
               <MapExplorer projects={filtered} selected={selected} onSelect={setSelected} />
+            ) : view === "updates" ? (
+              <UpdatesFeed
+                projects={filtered}
+                onJump={jumpToProject}
+                label={filtered.length === PROJECTS.length ? undefined : "Updates for the projects shown, newest first"}
+              />
             ) : (
               filtered.map((p) => <ProjectCard key={p.id} p={p} />)
             )}
           </>
         )}
-
-        {tab === "updates" && <UpdatesFeed onJump={jumpToProject} />}
 
         {tab === "plow" && (
           <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>

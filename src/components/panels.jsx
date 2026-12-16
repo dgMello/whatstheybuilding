@@ -1,13 +1,16 @@
 import { PROJECTS } from "../data/projects.js";
 import { CONTACT_EMAIL, SectionLabel, condensed } from "./shared.jsx";
 
-export function UpdatesFeed({ onJump }) {
-  const feed = PROJECTS.flatMap((p) => p.updates.map((u) => ({ ...u, project: p }))).sort(
-    (a, b) => b.sort - a.sort
-  );
+// Project updates, newest first. Projects passes its filtered list; Home shows
+// only the newest few (`limit`) under its own heading (`label`).
+export function UpdatesFeed({ onJump, projects = PROJECTS, limit, label = "All project updates, newest first" }) {
+  const feed = projects
+    .flatMap((p) => p.updates.map((u) => ({ ...u, project: p })))
+    .sort((a, b) => b.sort - a.sort)
+    .slice(0, limit);
   return (
     <div>
-      <SectionLabel>All project updates, newest first</SectionLabel>
+      {label && <SectionLabel>{label}</SectionLabel>}
       {feed.map((u, i) => (
         <div
           key={i}
