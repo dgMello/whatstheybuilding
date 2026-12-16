@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { PROJECTS, CATEGORIES, LAST_REVIEWED, STALE_AFTER_DAYS } from "./data/projects.js";
 import { CONTACT_EMAIL, condensed, track } from "./components/shared.jsx";
 import ProjectCard from "./components/ProjectCard.jsx";
@@ -11,6 +11,9 @@ const [ry, rm, rd] = LAST_REVIEWED.split("-").map(Number);
 const reviewedDate = new Date(ry, rm - 1, rd);
 const reviewedLabel = reviewedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-municipal-projects/";
+
+// The parks tab (and its map) loads only when someone opens it.
+const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
 
 export default function App() {
   const [tab, setTab] = useState("projects");
@@ -45,7 +48,7 @@ export default function App() {
   );
 
   // The map view gets a wider layout so the map and sidebar fit side by side.
-  const width = tab === "projects" && view === "map" ? 1180 : 640;
+  const width = (tab === "projects" && view === "map") || tab === "parks" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
@@ -56,6 +59,7 @@ export default function App() {
   const TABS = [
     ["projects", "Projects"],
     ["updates", "Updates"],
+    ["parks", "Parks"],
     ["about", "About"],
   ];
 
@@ -122,18 +126,20 @@ export default function App() {
             Project data last reviewed {reviewedLabel}
           </p>
 
-          <nav style={{ display: "flex", gap: 4, marginTop: 16 }}>
+          <nav style={{ display: "flex", gap: 2, marginTop: 16, overflowX: "auto" }}>
             {TABS.map(([key, label]) => (
               <button
                 key={key}
                 onClick={() => setTab(key)}
                 style={{
                   ...condensed,
-                  fontSize: 15.5,
+                  // Shrinks a little on phones so all the tabs fit on one row.
+                  fontSize: "clamp(13px, 3.6vw, 15.5px)",
                   fontWeight: 700,
-                  letterSpacing: "0.08em",
+                  letterSpacing: "clamp(0.04em, 0.6vw, 0.08em)",
                   textTransform: "uppercase",
-                  padding: "9px 16px",
+                  padding: "9px clamp(6px, 1.8vw, 16px)",
+                  whiteSpace: "nowrap",
                   border: "none",
                   borderRadius: "6px 6px 0 0",
                   background: tab === key ? "#F2F2ED" : "transparent",
@@ -253,6 +259,12 @@ export default function App() {
         )}
 
         {tab === "updates" && <UpdatesFeed onJump={jumpToProject} />}
+
+        {tab === "parks" && (
+          <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
+            <ParksTab onJumpProject={jumpToProject} />
+          </Suspense>
+        )}
 
         {tab === "about" && <AboutTab />}
 

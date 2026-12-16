@@ -10,7 +10,7 @@ const MapView = lazy(() => import("./MapView.jsx"));
 // Map + sidebar fill the viewport below the header and filters on desktop.
 const PANEL_HEIGHT = "max(480px, calc(100vh - 380px))";
 
-function MapPlaceholder({ height, children }) {
+export function MapPlaceholder({ height, children }) {
   return (
     <div
       style={{
@@ -34,7 +34,7 @@ function MapPlaceholder({ height, children }) {
 
 // Keeps the project list usable if the map can't load (failed chunk download,
 // a stale tab after a deploy, no WebGL) instead of blanking the whole page.
-class MapErrorBoundary extends Component {
+export class MapErrorBoundary extends Component {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -46,7 +46,7 @@ class MapErrorBoundary extends Component {
     return (
       <MapPlaceholder height={this.props.height}>
         <div>
-          The map couldn't load. The project list still works.{" "}
+          {this.props.message || "The map couldn't load. The project list still works."}{" "}
           <button
             onClick={() => window.location.reload()}
             style={{
@@ -68,7 +68,7 @@ class MapErrorBoundary extends Component {
   }
 }
 
-function useWide(minWidth = 900) {
+export function useWide(minWidth = 900) {
   const query = `(min-width: ${minWidth}px)`;
   const [wide, setWide] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
