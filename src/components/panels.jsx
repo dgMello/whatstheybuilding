@@ -87,7 +87,7 @@ export function AboutTab() {
       <SectionLabel>Privacy</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
         We count visits with GoatCounter to see how many people use the site and which projects
-        they look at. It uses no cookies and collects no personal information: no names, no
+        and parks they look at. It uses no cookies and collects no personal information: no names, no
         accounts, no tracking across other websites.
       </p>
       <SectionLabel>Contact</SectionLabel>
