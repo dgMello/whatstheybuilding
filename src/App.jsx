@@ -107,12 +107,33 @@ export default function App() {
   ];
   const stormOpen = !!storm?.active;
 
-  // Header numbers: the total on the Projects page and on the Parks page, the
-  // same on every tab. Breakdowns live on the Home cards.
-  const headerStats = [
-    [PROJECTS.length, "projects"],
-    [PARK_STATS.parks, "parks & open spaces"],
-  ];
+  // Each tab's own header intro: one line saying what the page is, its count
+  // (if any), and whether the project review date applies. Breakdowns live on
+  // the Home cards.
+  const projectCount = [PROJECTS.length, "projects"];
+  const parkTotal = [PARK_STATS.parks, "parks & open spaces"];
+  const TAB_INTRO = {
+    home: {
+      text: "What's being built, where to play, and during storms, which streets are plowed",
+      stats: [projectCount, parkTotal],
+      reviewed: true,
+    },
+    projects: {
+      text: "Every public works project in Woburn: roads, water and sewer, parks and climate, in plain English",
+      stats: [projectCount],
+      reviewed: true,
+    },
+    parks: {
+      text: "Every park, playground, field and conservation area in Woburn",
+      stats: [parkTotal],
+    },
+    plow: {
+      text: "Neighbors report which streets are plowed, block by block, during winter storms",
+      stats: storm ? [stormOpen ? ["Live", "reporting is open now"] : ["No storm", "reporting opens during winter storms"]] : [],
+    },
+    about: { text: "Why this site exists, where the data comes from, and how to reach us", stats: [] },
+  };
+  const intro = TAB_INTRO[tab];
 
   return (
     <div style={{ minHeight: "100vh", background: "#F2F2ED", fontFamily: "'Public Sans', system-ui, sans-serif" }}>
@@ -188,17 +209,24 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: 18, marginTop: 16 }}>
-            {headerStats.map(([num, label]) => (
-              <div key={label}>
-                <div style={{ ...condensed, fontSize: 24, fontWeight: 800, color: "#F2B705", lineHeight: 1 }}>{num}</div>
-                <div style={{ fontSize: 11.5, color: "#B9BDC2", marginTop: 2 }}>{label}</div>
-              </div>
-            ))}
-          </div>
-          <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
-            Project data last reviewed {reviewedLabel}
+          <p style={{ margin: "16px 0 0", fontSize: 14.5, fontWeight: 600, color: "#FAFAF8", lineHeight: 1.4, maxWidth: 640 }}>
+            {intro.text}
           </p>
+          {intro.stats.length > 0 && (
+            <div style={{ display: "flex", gap: 18, marginTop: 10 }}>
+              {intro.stats.map(([num, label]) => (
+                <div key={label}>
+                  <div style={{ ...condensed, fontSize: 24, fontWeight: 800, color: "#F2B705", lineHeight: 1 }}>{num}</div>
+                  <div style={{ fontSize: 11.5, color: "#B9BDC2", marginTop: 2 }}>{label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {intro.reviewed && (
+            <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
+              Project data last reviewed {reviewedLabel}
+            </p>
+          )}
 
           <nav style={{ display: "flex", gap: 2, marginTop: 16, overflowX: "auto" }}>
             {TABS.map(([key, label]) => (
