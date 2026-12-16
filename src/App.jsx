@@ -32,7 +32,6 @@ const PARK_STATS = {
   playgrounds: parkCount((p) => p.amenities.includes("playground")),
   splashPads: parkCount((p) => p.amenities.includes("splash pad")),
   trails: parkCount((p) => p.amenities.includes("trails")),
-  conservation: parkCount((p) => p.type === "conservation"),
 };
 
 export default function App() {
@@ -108,27 +107,12 @@ export default function App() {
   ];
   const stormOpen = !!storm?.active;
 
-  // Header numbers: the Projects and Parks tabs show only their own; every
-  // other tab shows a mix.
-  const projectStats = [
-    [PROJECTS.length, "tracked projects"],
-    [active, "under construction"],
-    [complete, "completed"],
+  // Header numbers: the total on the Projects page and on the Parks page, the
+  // same on every tab. Breakdowns live on the Home cards.
+  const headerStats = [
+    [PROJECTS.length, "projects"],
+    [PARK_STATS.parks, "parks & open spaces"],
   ];
-  const headerStats =
-    tab === "projects"
-      ? projectStats
-      : tab === "parks"
-        ? [
-            [PARK_STATS.parks, "parks & open spaces"],
-            [PARK_STATS.playgrounds, "playgrounds"],
-            [PARK_STATS.conservation, "conservation areas"],
-          ]
-        : [
-            [PROJECTS.length, "tracked projects"],
-            [active, "under construction"],
-            [PARK_STATS.parks, "parks & open spaces"],
-          ];
 
   return (
     <div style={{ minHeight: "100vh", background: "#F2F2ED", fontFamily: "'Public Sans', system-ui, sans-serif" }}>
@@ -212,11 +196,9 @@ export default function App() {
               </div>
             ))}
           </div>
-          {tab !== "parks" && (
-            <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
-              Project data last reviewed {reviewedLabel}
-            </p>
-          )}
+          <p style={{ margin: "10px 0 0", fontSize: 11.5, color: stale ? "#F2B705" : "#8A8F98" }}>
+            Project data last reviewed {reviewedLabel}
+          </p>
 
           <nav style={{ display: "flex", gap: 2, marginTop: 16, overflowX: "auto" }}>
             {TABS.map(([key, label]) => (
