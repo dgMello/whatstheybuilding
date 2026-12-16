@@ -12,11 +12,29 @@ const reviewedDate = new Date(ry, rm - 1, rd);
 const reviewedLabel = reviewedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-municipal-projects/";
 
-// The parks tab (and its map) loads only when someone opens it.
+// The plow tracker (and its street list) loads only when someone opens the tab.
+const PlowTracker = lazy(() => import("./components/PlowTracker.jsx"));
 const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
 
+// Each tab (except Projects, the default) has a link: woburnworks.com/#snow
+// opens the Snow tab, so it can be bookmarked for the next storm.
+const TAB_HASHES = { updates: "updates", parks: "parks", snow: "plow", about: "about" };
+const tabFromHash = () => TAB_HASHES[window.location.hash.slice(1)] || "projects";
+
 export default function App() {
-  const [tab, setTab] = useState("projects");
+  const [tab, setTabState] = useState(tabFromHash);
+  const setTab = (t) => {
+    setTabState(t);
+    const hash = Object.keys(TAB_HASHES).find((h) => TAB_HASHES[h] === t);
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", hash ? `#${hash}` : pathname + search);
+  };
+  // Following a #link while the page is already open.
+  useEffect(() => {
+    const onHash = () => setTabState(tabFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [cat, setCat] = useState("All");
   const [query, setQuery] = useState("");
   const [view, setView] = useState("map");
@@ -48,7 +66,7 @@ export default function App() {
   );
 
   // The map view gets a wider layout so the map and sidebar fit side by side.
-  const width = (tab === "projects" && view === "map") || tab === "parks" ? 1180 : 640;
+  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
@@ -60,6 +78,7 @@ export default function App() {
     ["projects", "Projects"],
     ["updates", "Updates"],
     ["parks", "Parks"],
+    ["plow", "❄ Snow"],
     ["about", "About"],
   ];
 
@@ -105,7 +124,10 @@ export default function App() {
                 Woburn Works
               </h1>
               <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#B9BDC2" }}>
-                Every public project in Woburn, MA — all in one place
+                Public projects, parks and snow plowing in Woburn, MA, all in one place
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#8A8F98" }}>
+                An independent site, not run by the City of Woburn
               </p>
             </div>
           </div>
@@ -259,6 +281,12 @@ export default function App() {
         )}
 
         {tab === "updates" && <UpdatesFeed onJump={jumpToProject} />}
+
+        {tab === "plow" && (
+          <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
+            <PlowTracker />
+          </Suspense>
+        )}
 
         {tab === "parks" && (
           <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>

@@ -1,0 +1,319 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Woburn Works — snow plow reports API. One Lambda (public Function URL) and
+  one DynamoDB table, plus a scheduled storm check. Residents report whether
+  their street has been plowed; reports expire after 24 hours. Reporting is
+  open only during winter storms. This is the site's only backend: everything
+  else stays static on Amplify (see template.yaml).
+
+# ---------------------------------------------------------------------------
+# Deploy (separate stack from the Amplify site, so the site never depends on it):
+#   aws cloudformation deploy \
+#     --template-file infra/plow-api.yaml \
+#     --stack-name woburn-works-plow \
+#     --capabilities CAPABILITY_IAM
+#
+# Then copy the ApiUrl output into PLOW_API_URL in src/data/plow.js and push.
+#
+# Storm switch: reporting is open only while a storm is on.
+#   StormMode=auto (default): StormCheckFunction polls National Weather Service
+#     alerts for Woburn every 10 min. A winter storm alert (see EVENTS) that has
+#     started or starts within 6h opens reporting until 24h after the alert ends.
+#   StormMode=on / off: force it open or closed (takes effect in about a minute):
+#     aws cloudformation deploy --template-file infra/plow-api.yaml \
+#       --stack-name woburn-works-plow --capabilities CAPABILITY_IAM \
+#       --parameter-overrides StormMode=on      # later: StormMode=auto
+#
+# API:
+#   GET  /   → { now, storm: { active, event?, until? },
+#                streets: { "<section-id>": { status, at, plowed, partial, not } } }
+#              Only reports from the last 24h, and none while closed. Cached 30s.
+#   POST /   body { "street": "<section-id>", "status": "plowed" | "partial" | "not" }
+#              → 201, 403 if no storm is on, or 429 if the same network reported that street in the last
+#              15 minutes or sent more than 20 reports this hour.
+#
+# Privacy: no IP addresses are stored. Rate-limit keys are a salted SHA-256 of the
+# IP (plus street), kept at most 2 hours via DynamoDB TTL. Reports hold only
+# street id, status and time.
+#
+# Cost at Woburn scale: effectively $0 (Lambda + on-demand DynamoDB free tier).
+# ---------------------------------------------------------------------------
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: "https://woburnworks.com,https://www.woburnworks.com,https://main.d39qgc4jgr19be.amplifyapp.com,http://localhost:5173,http://localhost:4173"
+    Description: Browser origins allowed to call the API (the site, its Amplify preview URL, and local dev)
+  StormMode:
+    Type: String
+    Default: auto
+    AllowedValues: [auto, "on", "off"]
+    Description: auto = open during National Weather Service winter storm alerts; on/off = force open/closed
+
+Resources:
+  ReportsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: woburn-works-plow
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      # Items delete themselves: reports after 24h, rate-limit keys after <=2h.
+      TimeToLiveSpecification:
+        AttributeName: exp
+        Enabled: true
+      Tags:
+        - { Key: project, Value: whatstheybuilding }
+
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: reports-table
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:Query, dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !GetAtt ReportsTable.Arn
+
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: woburn-works-plow
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt FunctionRole.Arn
+      MemorySize: 256
+      Timeout: 10
+      Environment:
+        Variables:
+          TABLE: !Ref ReportsTable
+          MODE: !Ref StormMode
+          # Salt for hashing IPs: this stack's unique id, never exposed.
+          SALT: !Select [2, !Split ["/", !Ref AWS::StackId]]
+      # Inline code (CloudFormation caps this at 4 KB) so deploying needs no S3
+      # bucket or build step. The AWS SDK v3 ships with the nodejs22.x runtime.
+      Code:
+        ZipFile: |
+          const { DynamoDBClient, QueryCommand, GetItemCommand, PutItemCommand, UpdateItemCommand } = require("@aws-sdk/client-dynamodb");
+          const crypto = require("crypto");
+          const db = new DynamoDBClient({});
+          const T = process.env.TABLE, SALT = process.env.SALT, MODE = process.env.MODE, DAY = 86400;
+          const STATUSES = ["plowed", "partial", "not"];
+          const hash = (s) => crypto.createHash("sha256").update(SALT + s).digest("hex").slice(0, 32);
+          const N = (n) => ({ N: String(n) });
+          const res = (code, body, headers = {}) => ({
+            statusCode: code,
+            headers: { "content-type": "application/json", ...headers },
+            body: JSON.stringify(body),
+          });
+
+          // Open during a storm: StormMode on/off overrides; auto follows the storm-check function.
+          async function storm(now) {
+            if (MODE === "on") return { active: true, event: null };
+            if (MODE === "off") return { active: false };
+            const i = (await db.send(new GetItemCommand({ TableName: T, Key: { pk: { S: "S" }, sk: { S: "-" } } }))).Item;
+            const until = i ? Number(i.until.N) : 0;
+            return until > now ? { active: true, event: i.ev?.S || null, until } : { active: false };
+          }
+
+          exports.handler = async (e) => {
+            const method = e.requestContext.http.method;
+            const now = Math.floor(Date.now() / 1000);
+            const s = await storm(now);
+
+            if (method === "GET") {
+              // Reports from the last 24h, one partition, keyed "<unix>#<rand>".
+              const streets = {};
+              let key;
+              while (s.active) {
+                const r = await db.send(new QueryCommand({
+                  TableName: T, ExclusiveStartKey: key,
+                  KeyConditionExpression: "pk = :p AND sk >= :s",
+                  ExpressionAttributeValues: { ":p": { S: "R" }, ":s": { S: String(now - DAY) } },
+                }));
+                for (const i of r.Items) {
+                  const id = i.street.S, st = i.status.S, at = Number(i.sk.S.split("#")[0]);
+                  const o = streets[id] || (streets[id] = { status: st, at, plowed: 0, partial: 0, not: 0 });
+                  o[st]++;
+                  if (at >= o.at) { o.status = st; o.at = at; }
+                }
+                if (!(key = r.LastEvaluatedKey)) break;
+              }
+              return res(200, { now, storm: s, streets }, { "cache-control": "public, max-age=30" });
+            }
+
+            if (method !== "POST") return res(405, { error: "Method not allowed" });
+            if (!s.active) return res(403, { error: "Reporting is closed until the next storm." });
+            let b;
+            try { b = JSON.parse(e.isBase64Encoded ? Buffer.from(e.body, "base64").toString() : e.body); }
+            catch { return res(400, { error: "Bad JSON" }); }
+            const street = String(b.street || ""), status = String(b.status || "");
+            if (!/^[a-z0-9-]{2,60}$/.test(street) || !STATUSES.includes(status)) return res(400, { error: "Invalid report" });
+
+            const ip = e.requestContext.http.sourceIp;
+            try {
+              // 20 reports per network per hour; 1 per street per network per 15 min.
+              await db.send(new UpdateItemCommand({
+                TableName: T,
+                Key: { pk: { S: "G#" + hash(ip) }, sk: { S: String(Math.floor(now / 3600)) } },
+                UpdateExpression: "ADD n :one SET #e = :e",
+                ConditionExpression: "attribute_not_exists(n) OR n < :max",
+                ExpressionAttributeNames: { "#e": "exp" },
+                ExpressionAttributeValues: { ":one": N(1), ":max": N(20), ":e": N(now + 7200) },
+              }));
+              await db.send(new PutItemCommand({
+                TableName: T,
+                Item: { pk: { S: "L#" + hash(ip + street) }, sk: { S: "-" }, exp: N(now + 900) },
+                ConditionExpression: "attribute_not_exists(pk) OR #e < :now",
+                ExpressionAttributeNames: { "#e": "exp" },
+                ExpressionAttributeValues: { ":now": N(now) },
+              }));
+            } catch (x) {
+              if (x.name === "ConditionalCheckFailedException") return res(429, { error: "Too many reports. Try again later." });
+              throw x;
+            }
+
+            await db.send(new PutItemCommand({
+              TableName: T,
+              Item: {
+                pk: { S: "R" }, sk: { S: now + "#" + crypto.randomBytes(4).toString("hex") },
+                street: { S: street }, status: { S: status }, exp: N(now + DAY),
+              },
+            }));
+            return res(201, { ok: true });
+          };
+      Tags:
+        - { Key: project, Value: whatstheybuilding }
+
+  StormCheckFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: woburn-works-plow-storm-check
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt FunctionRole.Arn
+      MemorySize: 128
+      Timeout: 15
+      Environment:
+        Variables:
+          TABLE: !Ref ReportsTable
+      Code:
+        ZipFile: |
+          // Opens snow reporting while the National Weather Service has a winter storm
+          // alert for Woburn. Writes one item (pk S) whose `until` the API checks; it
+          // only ever moves later, and simply lapses once alerts stop.
+          const { DynamoDBClient, UpdateItemCommand } = require("@aws-sdk/client-dynamodb");
+          const db = new DynamoDBClient({});
+          const URL = "https://api.weather.gov/alerts/active?point=42.4793,-71.1523";
+          const EVENTS = ["Winter Storm Warning", "Winter Storm Watch", "Blizzard Warning",
+            "Winter Weather Advisory", "Snow Squall Warning", "Ice Storm Warning"];
+          const t = (iso) => Date.parse(iso) / 1000;
+
+          exports.handler = async () => {
+            const r = await fetch(URL, {
+              headers: { "user-agent": "woburnworks.com (info@woburnworks.com)", accept: "application/geo+json" },
+              signal: AbortSignal.timeout(8000),
+            });
+            if (!r.ok) throw new Error("NWS HTTP " + r.status);
+            const now = Date.now() / 1000;
+            const hits = (await r.json()).features.map((f) => f.properties).filter((p) =>
+              p.status === "Actual" && p.messageType !== "Cancel" && EVENTS.includes(p.event) &&
+              t(p.onset || p.effective) <= now + 6 * 3600);
+            if (!hits.length) return "no storm";
+            const end = Math.max(...hits.map((p) => Math.max(t(p.ends || 0) || 0, t(p.expires))));
+            const until = Math.floor(end + 86400);
+            try {
+              await db.send(new UpdateItemCommand({
+                TableName: process.env.TABLE,
+                Key: { pk: { S: "S" }, sk: { S: "-" } },
+                UpdateExpression: "SET #u = :u, ev = :ev, #e = :e",
+                ConditionExpression: "attribute_not_exists(#u) OR #u < :u",
+                ExpressionAttributeNames: { "#u": "until", "#e": "exp" },
+                ExpressionAttributeValues: { ":u": { N: String(until) }, ":ev": { S: hits[0].event },
+                  ":e": { N: String(until + 7 * 86400) } },
+              }));
+            } catch (x) {
+              if (x.name !== "ConditionalCheckFailedException") throw x;
+            }
+            return hits[0].event + " until " + new Date(until * 1000).toISOString();
+          };
+      Tags:
+        - { Key: project, Value: whatstheybuilding }
+
+  StormCheckSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Check National Weather Service alerts for Woburn
+      ScheduleExpression: rate(10 minutes)
+      State: ENABLED
+      Targets:
+        - Id: storm-check
+          Arn: !GetAtt StormCheckFunction.Arn
+
+  StormCheckPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref StormCheckFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt StormCheckSchedule.Arn
+
+  StormCheckLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${StormCheckFunction}"
+      RetentionInDays: 14
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${Function}"
+      RetentionInDays: 14
+
+  FunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type]
+        MaxAge: 86400
+
+  # A public Function URL needs both permissions; the second is limited to calls
+  # that arrive through the URL, so the function can't be invoked directly.
+  FunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  FunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: Paste into PLOW_API_URL in src/data/plow.js
+    Value: !GetAtt FunctionUrl.FunctionUrl

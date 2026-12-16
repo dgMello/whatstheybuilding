@@ -90,6 +90,12 @@ export function AboutTab() {
         and parks they look at. It uses no cookies and collects no personal information: no names, no
         accounts, no tracking across other websites.
       </p>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+        Snow plow reports are anonymous: we store only the street, the status, and the time, and
+        delete each report after 24 hours. To stop spam, the server briefly keeps a scrambled,
+        one-way code made from your internet address (never the address itself) and deletes it
+        within two hours.
+      </p>
       <SectionLabel>Contact</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
         Spot a mistake, or know about a project we're missing? Email{" "}
