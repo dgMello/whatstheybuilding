@@ -12,13 +12,9 @@
 
 import { writeFile } from "node:fs/promises";
 import { PARKS } from "../src/data/parks.js";
+import { overpass } from "./overpass.mjs";
 
 const OUT = new URL("../src/data/park-outlines.json", import.meta.url);
-const ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-];
 // A shape whose nearest edge is farther than this from the park's pin is
 // probably the wrong OSM id.
 const WARN_METERS = 300;
@@ -36,36 +32,6 @@ const QUERY = `
 );
 out geom;
 `;
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-// The public servers are often busy: try each, then back off and go round again.
-async function overpass() {
-  let lastErr;
-  for (const wait of [0, 10, 30, 60]) {
-    if (wait) {
-      console.warn(`  all servers busy, retrying in ${wait}s…`);
-      await sleep(wait * 1000);
-    }
-    for (const url of ENDPOINTS) {
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "woburnworks.com park outlines" },
-          body: "data=" + encodeURIComponent(QUERY),
-        });
-        if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
-        const text = await res.text();
-        if (!text.trimStart().startsWith("{")) throw new Error(`${url} → not JSON (server error page)`);
-        return JSON.parse(text);
-      } catch (e) {
-        lastErr = e;
-        console.warn(`  ${e.message}`);
-      }
-    }
-  }
-  throw lastErr;
-}
 
 const pt = (g) => [r5(g.lon), r5(g.lat)];
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
@@ -136,7 +102,7 @@ function distanceTo([lat, lng], multi) {
 }
 
 console.log(`Fetching ${wanted.length} park shapes from OpenStreetMap…`);
-const { elements } = await overpass();
+const { elements } = await overpass(QUERY, "woburnworks.com park outlines");
 const byRef = new Map(elements.map((e) => [`${e.type}/${e.id}`, e]));
 
 const outlines = {};

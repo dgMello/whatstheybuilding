@@ -8,7 +8,7 @@ mapboxgl.accessToken =
   "pk.eyJ1IjoiZG91Z2xhcy1nci1tZWxsbyIsImEiOiJjbXczcDVneWswM3NiMnhwdHVyNzRydjRsIn0.TBRiiNqB21R0zyJL2g_eMg";
 
 // Mapbox Standard style (3D buildings, smooth vector zoom), muted via the
-// "faded" theme so the map's own colors (pins, park outlines) stand out.
+// "faded" theme so the map's own colors (pins, park outlines, plow status) stand out.
 export const STYLE = "mapbox://styles/mapbox/standard";
 export const BASEMAP_CONFIG = { theme: "faded", lightPreset: "day", showPointOfInterestLabels: false };
 

@@ -1,13 +1,16 @@
 import { PROJECTS } from "../data/projects.js";
 import { CONTACT_EMAIL, SectionLabel, condensed } from "./shared.jsx";
 
-export function UpdatesFeed({ onJump }) {
-  const feed = PROJECTS.flatMap((p) => p.updates.map((u) => ({ ...u, project: p }))).sort(
-    (a, b) => b.sort - a.sort
-  );
+// Project updates, newest first. Projects passes its filtered list; Home shows
+// only the newest few (`limit`) under its own heading (`label`).
+export function UpdatesFeed({ onJump, projects = PROJECTS, limit, label = "All project updates, newest first" }) {
+  const feed = projects
+    .flatMap((p) => p.updates.map((u) => ({ ...u, project: p })))
+    .sort((a, b) => b.sort - a.sort)
+    .slice(0, limit);
   return (
     <div>
-      <SectionLabel>All project updates, newest first</SectionLabel>
+      {label && <SectionLabel>{label}</SectionLabel>}
       {feed.map((u, i) => (
         <div
           key={i}
@@ -89,6 +92,12 @@ export function AboutTab() {
         We count visits with GoatCounter to see how many people use the site and which projects
         and parks they look at. It uses no cookies and collects no personal information: no names, no
         accounts, no tracking across other websites.
+      </p>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+        Snow plow reports are anonymous: we store only the street, the status, and the time, and
+        delete each report after 24 hours. To stop spam, the server briefly keeps a scrambled,
+        one-way code made from your internet address (never the address itself) and deletes it
+        within two hours.
       </p>
       <SectionLabel>Contact</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>

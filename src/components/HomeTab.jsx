@@ -1,0 +1,116 @@
+import { condensed } from "./shared.jsx";
+import { UpdatesFeed } from "./panels.jsx";
+
+// The landing page: one card per section, then the newest project updates.
+// During a storm the Snow card moves first and turns bright.
+
+function SectionCard({ accent, bright, title, big, detail, about, cta, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        textAlign: "left",
+        background: bright ? "#F2B705" : "#FFFFFF",
+        border: bright ? "2px solid #17191C" : "1px solid #E4E4DF",
+        borderTop: `5px solid ${bright ? "#17191C" : accent}`,
+        borderRadius: 10,
+        padding: "14px 16px 12px",
+        fontFamily: "inherit",
+        color: "#17191C",
+        cursor: "pointer",
+      }}
+    >
+      <span style={{ ...condensed, fontSize: 14, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: bright ? "#17191C" : accent }}>
+        {title}
+      </span>
+      <span style={{ ...condensed, fontSize: 30, fontWeight: 800, lineHeight: 1.05, marginTop: 4 }}>{big}</span>
+      {detail && <span style={{ fontSize: 13, fontWeight: 600, color: bright ? "#17191C" : "#4A4E54", marginTop: 2 }}>{detail}</span>}
+      <span style={{ fontSize: 13.5, lineHeight: 1.5, color: bright ? "#17191C" : "#4A4E54", margin: "8px 0 12px", flex: 1 }}>{about}</span>
+      <span style={{ ...condensed, fontSize: 15, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: bright ? "#17191C" : "#2B5D8C" }}>
+        {cta} →
+      </span>
+    </button>
+  );
+}
+
+export default function HomeTab({ stats, storm, onGo, onJump }) {
+  const open = !!storm?.active;
+  const snow = (
+    <SectionCard
+      key="snow"
+      accent="#2B5D8C"
+      bright={open}
+      title="❄ Snow plowing"
+      big={open ? "Reporting is open" : "Opens during storms"}
+      detail={open ? storm.event : null}
+      about={
+        open
+          ? "Is your street plowed? See what neighbors are reporting, block by block, and add yours in one tap."
+          : "During winter storms, neighbors report which streets are plowed, block by block. Bookmark woburnworks.com/#snow for the next storm."
+      }
+      cta={open ? "Check or report your street" : "See how it works"}
+      onClick={() => onGo("plow")}
+    />
+  );
+  const cards = [
+    <SectionCard
+      key="projects"
+      accent="#E8630A"
+      title="Public projects"
+      big={`${stats.projects} projects`}
+      detail={`${stats.underConstruction} under construction · ${stats.complete} completed`}
+      about="Roads, water and sewer, parks and climate work, in plain English, with status, a map and links to the sources."
+      cta="See the projects"
+      onClick={() => onGo("projects")}
+    />,
+    <SectionCard
+      key="parks"
+      accent="#2F8F4E"
+      title="Parks"
+      big={`${stats.parks} parks & open spaces`}
+      detail={`${stats.playgrounds} playgrounds · ${stats.splashPads} splash pads · ${stats.trails} with trails`}
+      about="Every park, playground, field and conservation area on one map, with what's there and what's changing."
+      cta="Find a park"
+      onClick={() => onGo("parks")}
+    />,
+    snow,
+  ];
+  if (open) cards.unshift(cards.pop());
+
+  return (
+    <div>
+      <h2 style={{ ...condensed, fontSize: 26, fontWeight: 800, textTransform: "uppercase", margin: "4px 0 4px", color: "#17191C" }}>
+        What's happening around Woburn
+      </h2>
+      <p style={{ fontSize: 14.5, color: "#4A4E54", lineHeight: 1.55, margin: "0 0 14px", maxWidth: 680 }}>
+        What the City is building, where the parks are, and during storms, which streets are plowed. All in one
+        place, in plain language.
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 22 }}>
+        {cards}
+      </div>
+      <div style={{ maxWidth: 720 }}>
+        <UpdatesFeed onJump={onJump} limit={4} label="Latest project updates" />
+        <button
+          onClick={() => onGo("projects", "updates")}
+          style={{
+            ...condensed,
+            fontSize: 15,
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            padding: "6px 0",
+            border: "none",
+            background: "none",
+            color: "#2B5D8C",
+            cursor: "pointer",
+          }}
+        >
+          All updates →
+        </button>
+      </div>
+    </div>
+  );
+}
