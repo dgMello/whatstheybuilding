@@ -1,5 +1,6 @@
 import { condensed } from "./shared.jsx";
 import { UpdatesFeed } from "./panels.jsx";
+import SIDEWALK_TOTALS from "../data/sidewalk-totals.json";
 
 // The landing page: one card per section, then the newest project updates.
 // During a storm the Snow card moves first and turns bright.
@@ -74,6 +75,16 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
       about="Every park, playground, field and conservation area on one map, with what's there and what's changing."
       cta="Find a park"
       onClick={() => onGo("parks")}
+    />,
+    <SectionCard
+      key="sidewalks"
+      accent="#C0392B"
+      title="Sidewalks"
+      big={`${SIDEWALK_TOTALS.none} miles with none`}
+      detail={`${SIDEWALK_TOTALS.both} mi both sides · ${SIDEWALK_TOTALS.one} mi one side`}
+      about="Which streets have a sidewalk on both sides, one side, or none, mapped street by street from state records."
+      cta="See the sidewalk map"
+      onClick={() => onGo("sidewalks")}
     />,
     snow,
   ];

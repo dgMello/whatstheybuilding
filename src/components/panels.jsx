@@ -89,8 +89,8 @@ export function AboutTab() {
       </p>
       <SectionLabel>Privacy</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
-        We count visits with GoatCounter to see how many people use the site and which projects
-        and parks they look at. It uses no cookies and collects no personal information: no names, no
+        We count visits with GoatCounter to see how many people use the site and which projects,
+        parks and streets they look at. It uses no cookies and collects no personal information: no names, no
         accounts, no tracking across other websites.
       </p>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
@@ -98,6 +98,11 @@ export function AboutTab() {
         delete each report after 24 hours. To stop spam, the server briefly keeps a scrambled,
         one-way code made from your internet address (never the address itself) and deletes it
         within two hours.
+      </p>
+      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+        When you check a walk on the Sidewalks page, your start and end points (an address you type, a spot you
+        tap, or your location if you choose to share it) go to Mapbox, our map provider, to find the route and
+        look up addresses. Woburn Works doesn't store them or count where you walk, only that a walk was checked.
       </p>
       <SectionLabel>Contact</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>

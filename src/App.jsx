@@ -7,6 +7,7 @@ import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
 import HomeTab from "./components/HomeTab.jsx";
 import { useStorm } from "./components/useStorm.js";
 import { PARKS } from "./data/parks.js";
+import SIDEWALK_TOTALS from "./data/sidewalk-totals.json";
 
 // Parse "YYYY-MM-DD" as a local date (new Date("YYYY-MM-DD") is UTC midnight,
 // which shows as the previous day in US time zones).
@@ -18,11 +19,12 @@ const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-
 // The plow tracker (and its street list) loads only when someone opens the tab.
 const PlowTracker = lazy(() => import("./components/PlowTracker.jsx"));
 const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
+const SidewalksTab = lazy(() => import("./components/SidewalksTab.jsx"));
 
 // Each tab has a link (Home has none): woburnworks.com/#snow opens the Snow
 // tab, so it can be bookmarked for the next storm. #updates is the Projects
 // tab's Updates view (it used to be its own tab, so old links keep working).
-const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", snow: "plow", about: "about" };
+const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", sidewalks: "sidewalks", snow: "plow", about: "about" };
 const hashName = () => window.location.hash.slice(1);
 const tabFromHash = () => TAB_HASHES[hashName()] || "home";
 
@@ -90,7 +92,7 @@ export default function App() {
   );
 
   // The map view gets a wider layout so the map and sidebar fit side by side.
-  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "home" ? 1180 : 640;
+  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "sidewalks" || tab === "home" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
@@ -102,6 +104,7 @@ export default function App() {
     ["home", "Home"],
     ["projects", "Projects"],
     ["parks", "Parks"],
+    ["sidewalks", "Sidewalks"],
     ["plow", "❄ Snow"],
     ["about", "About"],
   ];
@@ -126,6 +129,10 @@ export default function App() {
     parks: {
       text: "Every park, playground, field and conservation area in Woburn",
       stats: [parkTotal],
+    },
+    sidewalks: {
+      text: "Which Woburn streets have sidewalks on both sides, one side, or none",
+      stats: [[SIDEWALK_TOTALS.none, "miles of street with no sidewalk"]],
     },
     plow: {
       text: "Neighbors report which streets are plowed, block by block, during winter storms",
@@ -390,6 +397,12 @@ export default function App() {
         {tab === "parks" && (
           <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
             <ParksTab onJumpProject={jumpToProject} />
+          </Suspense>
+        )}
+
+        {tab === "sidewalks" && (
+          <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
+            <SidewalksTab />
           </Suspense>
         )}
 

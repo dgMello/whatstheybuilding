@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "streets": "node scripts/fetch-streets.mjs",
-    "parks": "node scripts/fetch-park-outlines.mjs"
+    "parks": "node scripts/fetch-park-outlines.mjs",
+    "sidewalks": "node scripts/fetch-sidewalks.mjs"
   },
   "dependencies": {
     "mapbox-gl": "^3.33.0",
