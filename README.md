@@ -258,3 +258,10 @@ src/
     mapboxToken.js       ← the public Mapbox token
   App.jsx                ← tabs, filters, state
 ```
+
+## License
+
+The code is [MIT](LICENSE): use it, change it and run it for your own town. Data
+keeps its source's terms: OpenStreetMap data (streets, parks, schools, outlines)
+is © OpenStreetMap contributors under the ODbL, so keep the credit lines the
+site already shows; MassDOT Road Inventory data is public domain.
