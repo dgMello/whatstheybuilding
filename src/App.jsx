@@ -115,10 +115,11 @@ export default function App() {
   // the Home cards.
   const projectCount = [PROJECTS.length, "projects"];
   const parkTotal = [PARK_STATS.parks, "parks & open spaces"];
+  const noSidewalk = [SIDEWALK_TOTALS.none, "miles of street with no sidewalk"];
   const TAB_INTRO = {
     home: {
-      text: "What's being built, where to play, and during storms, which streets are plowed",
-      stats: [projectCount, parkTotal],
+      text: "What's being built, where to play, which streets have sidewalks, and during storms, which are plowed",
+      stats: [projectCount, parkTotal, noSidewalk],
       reviewed: true,
     },
     projects: {
@@ -132,7 +133,7 @@ export default function App() {
     },
     sidewalks: {
       text: "Which Woburn streets have sidewalks on both sides, one side, or none",
-      stats: [[SIDEWALK_TOTALS.none, "miles of street with no sidewalk"]],
+      stats: [noSidewalk],
     },
     plow: {
       text: "Neighbors report which streets are plowed, block by block, during winter storms",
@@ -208,7 +209,7 @@ export default function App() {
                 Woburn Works
               </h1>
               <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#B9BDC2" }}>
-                Public projects, parks and snow plowing in Woburn, MA, all in one place
+                Public projects, parks, sidewalks and snow plowing in Woburn, MA, all in one place
               </p>
               <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#8A8F98" }}>
                 An independent site, not run by the City of Woburn

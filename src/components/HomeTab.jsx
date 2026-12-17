@@ -82,7 +82,7 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
       title="Sidewalks"
       big={`${SIDEWALK_TOTALS.none} miles with none`}
       detail={`${SIDEWALK_TOTALS.both} mi both sides · ${SIDEWALK_TOTALS.one} mi one side`}
-      about="Which streets have a sidewalk on both sides, one side, or none, mapped street by street from state records."
+      about="Which streets have a sidewalk on both sides, one side, or none, from state records. Check a walk to any school or address."
       cta="See the sidewalk map"
       onClick={() => onGo("sidewalks")}
     />,
@@ -96,7 +96,7 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
         What's happening around Woburn
       </h2>
       <p style={{ fontSize: 14.5, color: "#4A4E54", lineHeight: 1.55, margin: "0 0 14px", maxWidth: 680 }}>
-        What the City is building, where the parks are, and during storms, which streets are plowed. All in one
+        What the City is building, where the parks are, which streets have sidewalks, and during storms, which are plowed. All in one
         place, in plain language.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 22 }}>
