@@ -21,7 +21,19 @@ Description: >
 #   account, validation and wiring happen automatically.
 # ---------------------------------------------------------------------------
 
+# Another town: deploy under its own stack name with your fork's URL, your
+# domain and a SiteSlug (the Amplify app name), e.g.
+#   --stack-name burlington-works --parameter-overrides GitHubAccessToken=ghp_xxx \
+#     GitHubRepoUrl=https://github.com/you/whatstheybuilding \
+#     DomainName=burlingtonworks.org SiteSlug=burlington-works
+# The ImprovMX email records forward mail for the domain; drop them if you
+# handle email another way.
+
 Parameters:
+  SiteSlug:
+    Type: String
+    Default: woburn-works
+    Description: Name of the Amplify app
   GitHubRepoUrl:
     Type: String
     Default: https://github.com/dgMello/whatstheybuilding
@@ -93,7 +105,7 @@ Resources:
   AmplifyApp:
     Type: AWS::Amplify::App
     Properties:
-      Name: woburn-works
+      Name: !Ref SiteSlug
       Repository: !Ref GitHubRepoUrl
       AccessToken: !Ref GitHubAccessToken
       Platform: WEB

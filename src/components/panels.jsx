@@ -1,5 +1,6 @@
 import { PROJECTS } from "../data/projects.js";
 import { CONTACT_EMAIL, SectionLabel, condensed } from "./shared.jsx";
+import { CITY } from "../city.config.js";
 
 // Project updates, newest first. Projects passes its filtered list; Home shows
 // only the newest few (`limit`) under its own heading (`label`).
@@ -66,44 +67,48 @@ export function AboutTab() {
       }}
     >
       <h3 style={{ ...condensed, fontSize: 22, fontWeight: 800, textTransform: "uppercase", margin: "0 0 8px", color: "#17191C" }}>
-        Why Woburn Works exists
+        Why {CITY.siteName} exists
       </h3>
       <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "#33363B", margin: "0 0 10px" }}>
-        Woburn spends millions every year on roads, water, parks, and bridges — but finding out
+        {CITY.name} spends millions every year on roads, water, parks, and bridges — but finding out
         what's happening means digging through 90-page capital plan PDFs, council agendas, and
-        scattered news posts. Woburn Works pulls it all into one place, in plain language, so
+        scattered news posts. {CITY.siteName} pulls it all into one place, in plain language, so
         you can see what's being built, who's paying for it, and when it'll be done.
       </p>
       <SectionLabel>Where the data comes from</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
-        City of Woburn engineering department project listings · FY24–FY28 Capital Improvement
-        Plan · FY27 capital budget · MassDOT project database · City Council records and local
-        news. Updated weekly from public sources, with every change reviewed by a person before it goes live. Each project links to its original sources.
+        {CITY.dataSources}. Updated weekly from public sources, with every change reviewed by a person before it goes live. Each project links to its original sources.
       </p>
       <SectionLabel>A note on accuracy</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
         We work hard to keep this site accurate and up to date, but we can't guarantee every
         detail. Schedules shift, plans change, news reports sometimes get ahead of official
         decisions, and many map pins are approximate. Before relying on anything here, check the
-        project's linked sources or contact the City of Woburn for official information.
+        project's linked sources or contact the {CITY.government} for official information.
       </p>
       <SectionLabel>Privacy</SectionLabel>
-      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
-        We count visits with GoatCounter to see how many people use the site and which projects,
-        parks and streets they look at. It uses no cookies and collects no personal information: no names, no
-        accounts, no tracking across other websites.
-      </p>
-      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
-        Snow plow reports are anonymous: we store only the street, the status, and the time, and
-        delete each report after 24 hours. To stop spam, the server briefly keeps a scrambled,
-        one-way code made from your internet address (never the address itself) and deletes it
-        within two hours.
-      </p>
-      <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
-        When you check a walk on the Sidewalks page, your start and end points (an address you type, a spot you
-        tap, or your location if you choose to share it) go to Mapbox, our map provider, to find the route and
-        look up addresses. Woburn Works doesn't store them or count where you walk, only that a walk was checked.
-      </p>
+      {CITY.goatcounter && (
+        <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+          We count visits with GoatCounter to see how many people use the site and which projects,
+          parks and streets they look at. It uses no cookies and collects no personal information: no names, no
+          accounts, no tracking across other websites.
+        </p>
+      )}
+      {CITY.features.snow && (
+        <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+          Snow plow reports are anonymous: we store only the street, the status, and the time, and
+          delete each report after 24 hours. To stop spam, the server briefly keeps a scrambled,
+          one-way code made from your internet address (never the address itself) and deletes it
+          within two hours.
+        </p>
+      )}
+      {CITY.features.sidewalks && (
+        <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+          When you check a walk on the Sidewalks page, your start and end points (an address you type, a spot you
+          tap, or your location if you choose to share it) go to Mapbox, our map provider, to find the route and
+          look up addresses. {CITY.siteName} doesn't store them or count where you walk, only that a walk was checked.
+        </p>
+      )}
       <SectionLabel>Contact</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
         Spot a mistake, or know about a project we're missing? Email{" "}
@@ -111,7 +116,7 @@ export function AboutTab() {
           {CONTACT_EMAIL}
         </a>
         . We read everything, but may not be able to reply to every message. For official
-        information or anything urgent, contact the City of Woburn directly.
+        information or anything urgent, contact the {CITY.government} directly.
       </p>
     </div>
   );

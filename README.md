@@ -1,8 +1,63 @@
 # Woburn Works
 
 Every public works project in Woburn, MA — all in one place. Live at [woburnworks.com](https://woburnworks.com).
+Want one for your town? See [Start your own city](#start-your-own-city).
 
 Part of the **whatstheybuilding** project: making local government construction and capital projects legible to the residents who pay for them.
+
+## Start your own city
+
+The code isn't tied to Woburn. Everything town-specific is in
+`src/city.config.js` (names, map center, boundary, data sources, which tabs are
+on, tokens), plus the data files in `src/data/`. To make a site for your town:
+
+1. **Fork** this repo on GitHub and clone your fork.
+2. **Set it up** (needs Node 20+ and internet):
+
+   ```bash
+   npm install
+   npm run setup -- "Burlington, MA"
+   ```
+
+   It finds the town in OpenStreetMap, asks a few questions (site name, domain,
+   contact email, Mapbox token, analytics), then rewrites `src/city.config.js`
+   and replaces Woburn's data with your town's:
+
+   | What | Where it comes from |
+   | --- | --- |
+   | Map center, zoom, search area | Town boundary and town hall in OpenStreetMap |
+   | Streets for the snow tracker | OpenStreetMap (`npm run streets`) |
+   | Parks, playgrounds, fields, conservation land | OpenStreetMap, with outlines (`npm run parks`) |
+   | Schools for the walk check | OpenStreetMap |
+   | Sidewalks | MassDOT Road Inventory, **Massachusetts only** (`npm run sidewalks`) |
+   | Projects | Starts empty: that part is yours |
+
+   Outside Massachusetts the Sidewalks tab turns off, since the data is from
+   MassDOT. Flags skip the questions: `--yes`, `--domain`, `--email`,
+   `--site-name`, `--government "City of Burlington"`, `--mapbox pk.…`,
+   `--goatcounter code`, `--projects-url …`, `--no-snow`.
+3. **Check the generated data.** `src/data/parks.js` and `schools.js` come
+   straight from OpenStreetMap: add neighborhoods, addresses, trails and a
+   short description for each park, and drop anything that isn't public.
+4. **Add projects** to `src/data/projects.js` from your town's capital plan,
+   project pages and meeting minutes (format under "Updating project data").
+5. **Mapbox:** create a free account, make a public token restricted to your
+   domain and `localhost`, and set `mapboxToken`. Maps stay blank without it.
+6. **Deploy** like Woburn's (below): `infra/template.yaml` with your fork's URL,
+   `DomainName` and `SiteSlug`; or any static host, since `npm run build`
+   gives a plain `dist/` folder.
+7. **Snow tracker (optional):** deploy `infra/plow-api.yaml` under your own
+   stack name with `SiteSlug`, `StormPoint` (your town center, `lat,lng`),
+   `NwsUserAgent` and `AllowedOrigins`, then set `plowApiUrl`. Until then the
+   Snow tab shows the street map and says reporting isn't live yet. Turn the
+   tab off with `features.snow: false`.
+
+Tabs can be turned off one by one in `features` in `src/city.config.js`. The
+page title and social preview text in `index.html` are filled in from the
+config at build time.
+
+Please keep the "independent site, not run by the City/Town" wording, and
+let us know at info@woburnworks.com when your town's site is up.
 
 ## Run it locally
 
@@ -63,7 +118,7 @@ it:
 ```bash
 npm run sidewalks
 ```
-This writes `src/data/woburn-sidewalks.json` and `src/data/sidewalk-totals.json`.
+This writes `src/data/sidewalk-streets.json` and `src/data/sidewalk-totals.json`.
 Commit both. MassDOT's records can be out of date, so spot-check streets you
 know against Street View, and fix what residents report through the tab's
 "Tell us" link. Totals cover public streets only; private (unaccepted) ways are
@@ -88,7 +143,7 @@ One-time setup:
    ```bash
    npm run streets
    ```
-   This writes `src/data/woburn-streets.json` from OpenStreetMap. Commit it.
+   This writes `src/data/streets.json` from OpenStreetMap. Commit it.
    Long streets (over ~600 m) are split at cross streets into blocks like
    "Russell St: Cerqua St to Quail Run", since one person can only see part of
    a long street. Reports are per block. Re-run only if streets change: a
@@ -102,7 +157,7 @@ One-time setup:
    aws cloudformation describe-stacks --stack-name woburn-works-plow \
      --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text
    ```
-3. Paste that URL into `PLOW_API_URL` in `src/data/plow.js` and push.
+3. Paste that URL into `plowApiUrl` in `src/city.config.js` and push.
 
 Until step 3, the tab shows the street map and says reporting isn't live yet.
 The API accepts calls from woburnworks.com, the Amplify preview URL and
@@ -156,7 +211,7 @@ The free tier covers 50,000 map loads/month.
 (the destination address is set in the ImprovMX dashboard). The DNS records it needs, MX, SPF,
 and a monitor-only DMARC record, are in `infra/template.yaml`. They apply when the domain's
 nameservers point at the Route 53 zone; if DNS is still hosted at GoDaddy, add the same
-records there instead. The address is defined once as `CONTACT_EMAIL` in
+records there instead. The address is set once as `contactEmail` in `src/city.config.js` (exported as `CONTACT_EMAIL` from
 `src/components/shared.jsx`.
 
 ## Scope
@@ -177,12 +232,12 @@ src/
   data/projects.js      ← the "database" — edit this weekly
   data/parks.js         ← parks, playgrounds, conservation land
   data/park-outlines.json ← generated by `npm run parks`
-  data/woburn-sidewalks.json, sidewalk-totals.json ← generated by `npm run sidewalks`
+  data/sidewalk-streets.json, sidewalk-totals.json ← generated by `npm run sidewalks`
   data/sidewalks.js     ← sidewalk labels and colors
   data/schools.js       ← Woburn's schools (walk check, map markers)
   data/walkcheck.js     ← walking routes, address search, route-vs-sidewalk matching
   data/plow.js          ← plow API URL + statuses
-  data/woburn-streets.json ← generated by `npm run streets`
+  data/streets.json ← generated by `npm run streets`
   components/
     shared.jsx           ← Badge, PhaseRoad, SectionLabel
     ProjectCard.jsx

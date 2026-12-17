@@ -2,8 +2,15 @@ import { PHASES, PHASE_COLORS } from "../data/projects.js";
 
 export const condensed = { fontFamily: "'Barlow Condensed', sans-serif" };
 
-// Public contact address (forwarded by ImprovMX; see infra/template.yaml).
-export const CONTACT_EMAIL = "info@woburnworks.com";
+import { CITY } from "../city.config.js";
+
+// Public contact address (set in city.config.js; Woburn's is forwarded by
+// ImprovMX, see infra/template.yaml).
+export const CONTACT_EMAIL = CITY.contactEmail;
+
+// The site's address for "bookmark this" links: the configured domain, or
+// wherever the site is running until one is set.
+export const SITE_HOST = CITY.domain || window.location.host;
 
 // Count an anonymous GoatCounter event (e.g. which project someone opened).
 // No-op if the script hasn't loaded or is blocked, and on localhost.

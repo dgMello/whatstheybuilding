@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { COVERAGE } from "../data/sidewalks.js";
 import { SCHOOLS } from "../data/schools.js";
-import { PATH_STYLE, WOBURN_BBOX, fmtDistance, fmtMinutes, searchAddress, verdict } from "../data/walkcheck.js";
+import { CITY_BBOX, PATH_STYLE, fmtDistance, fmtMinutes, searchAddress, verdict } from "../data/walkcheck.js";
+import { CITY } from "../city.config.js";
 import { SectionLabel, condensed } from "./shared.jsx";
 
 // The walk check's side panel: pick a start and an end (address, school, your
@@ -28,7 +29,7 @@ const smallButton = {
   cursor: "pointer",
   whiteSpace: "nowrap",
 };
-const inBbox = ([lng, lat]) => lng >= WOBURN_BBOX[0] && lng <= WOBURN_BBOX[2] && lat >= WOBURN_BBOX[1] && lat <= WOBURN_BBOX[3];
+const inBbox = ([lng, lat]) => lng >= CITY_BBOX[0] && lng <= CITY_BBOX[2] && lat >= CITY_BBOX[1] && lat <= CITY_BBOX[3];
 
 function PlaceField({ which, place, setPlace, picking, setPicking }) {
   const [q, setQ] = useState("");
@@ -71,7 +72,7 @@ function PlaceField({ which, place, setPlace, picking, setPicking }) {
       (pos) => {
         setBusy(false);
         const coords = [pos.coords.longitude, pos.coords.latitude];
-        if (!inBbox(coords)) return setErr("You seem to be outside Woburn. Search for an address instead.");
+        if (!inBbox(coords)) return setErr(`You seem to be outside ${CITY.name}. Search for an address instead.`);
         choose({ label: "My location", coords });
       },
       () => {
@@ -144,7 +145,7 @@ function PlaceField({ which, place, setPlace, picking, setPicking }) {
                 }}
               >
                 {results.length === 0 ? (
-                  <div style={{ padding: "10px 12px", fontSize: 13.5, color: "#6B6F76" }}>No match near Woburn.</div>
+                  <div style={{ padding: "10px 12px", fontSize: 13.5, color: "#6B6F76" }}>No match near {CITY.name}.</div>
                 ) : (
                   results.map((r, i) => (
                     <button

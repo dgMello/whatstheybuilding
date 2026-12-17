@@ -1,5 +1,5 @@
-// Builds src/data/woburn-streets.json — every named public street in Woburn,
-// MA with its geometry — from OpenStreetMap (via the Overpass API). The snow
+// Builds src/data/streets.json — every named public street in the town (from
+// src/city.config.js) with its geometry — from OpenStreetMap (via the Overpass API). The snow
 // plow tracker uses it for the street map and the street search.
 //
 //   npm run streets
@@ -16,19 +16,19 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { overpass } from "./overpass.mjs";
 import { buildStreets } from "./street-sections.mjs";
+import { CITY, cityArea, userAgent } from "./city.mjs";
 
-const OUT = new URL("../src/data/woburn-streets.json", import.meta.url);
+const OUT = new URL("../src/data/streets.json", import.meta.url);
 
-// Woburn's city boundary (admin_level 8), searched inside Massachusetts so
-// Woburn, England can't match. Interstates are left out: MassDOT plows those,
-// not the City. Private ways and parking aisles are left out too.
+// The town boundary (see cityArea in city.mjs: by relation id, or by name
+// inside the state so a same-named town elsewhere can't match). Interstates are
+// left out: the state plows those, not the town. Private ways and parking
+// aisles are left out too.
 // `out body geom` returns node ids alongside coordinates, to find intersections.
 const QUERY = `
 [out:json][timeout:90];
-area["name"="Massachusetts"]["admin_level"="4"]->.ma;
-rel["boundary"="administrative"]["admin_level"="8"]["name"="Woburn"](area.ma);
-map_to_area->.woburn;
-way(area.woburn)
+${cityArea()}
+way(area.city)
   ["highway"~"^(trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street)$"]
   ["name"]
   ["access"!~"^(private|no)$"];
@@ -48,15 +48,15 @@ async function download() {
       // Not cached yet: download and save below.
     }
   }
-  console.log("Fetching Woburn streets from OpenStreetMap…");
-  const data = await overpass(QUERY, "woburnworks.com street list");
+  console.log(`Fetching ${CITY.name} streets from OpenStreetMap…`);
+  const data = await overpass(QUERY, userAgent("street list"));
   if (raw) await writeFile(raw, JSON.stringify(data));
   return data;
 }
 
 const { elements } = await download();
 const streets = buildStreets(elements);
-if (streets.length < 100) {
+if (streets.length < 15) {
   throw new Error(`Only ${streets.length} streets found — the boundary query probably failed. Not overwriting.`);
 }
 
@@ -70,4 +70,4 @@ await writeFile(
 );
 const sections = streets.reduce((n, s) => n + s.sections.length, 0);
 const split = streets.filter((s) => s.sections.length > 1).length;
-console.log(`Wrote ${streets.length} streets (${split} split into sections, ${sections} sections in all) to src/data/woburn-streets.json`);
+console.log(`Wrote ${streets.length} streets (${split} split into sections, ${sections} sections in all) to src/data/streets.json`);

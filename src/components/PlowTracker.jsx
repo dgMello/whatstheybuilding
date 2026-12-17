@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
-import STREET_DATA from "../data/woburn-streets.json";
+import STREET_DATA from "../data/streets.json";
+import { CITY } from "../city.config.js";
 import {
   NO_REPORT_COLOR,
   PLOW_API_URL,
@@ -12,7 +13,7 @@ import {
   timeAgo,
 } from "../data/plow.js";
 import { MapErrorBoundary, MapPlaceholder, useWide } from "./MapExplorer.jsx";
-import { SectionLabel, condensed, track } from "./shared.jsx";
+import { SITE_HOST, SectionLabel, condensed, track } from "./shared.jsx";
 
 const PlowMap = lazy(() => import("./PlowMap.jsx"));
 
@@ -133,7 +134,7 @@ function Summary({ reports, storm, now, updatedAt, error }) {
 }
 
 // Between storms: no reporting, just a pointer to come back.
-const SNOW_LINK = "https://woburnworks.com/#snow";
+const SNOW_LINK = `${CITY.domain ? "https:" : window.location.protocol}//${SITE_HOST}/#snow`;
 
 function NoStorm({ loading, error }) {
   const [copied, setCopied] = useState(false);
@@ -158,14 +159,14 @@ function NoStorm({ loading, error }) {
             {error ? "Couldn't check for a storm right now." : "No storm right now."}
           </p>
           <p style={{ fontSize: 13.5, color: "#4A4E54", margin: "0 0 12px", lineHeight: 1.55 }}>
-            When the National Weather Service issues a winter storm alert for Woburn, this page opens so
+            When the National Weather Service issues a winter storm alert for {CITY.name}, this page opens so
             neighbors can report which streets are plowed, block by block. It closes about a day after the
             storm ends.
           </p>
           <div style={{ background: "#FFF4D6", borderRadius: 8, padding: "10px 12px" }}>
             <p style={{ fontSize: 14, fontWeight: 700, color: "#17191C", margin: "0 0 2px" }}>📌 Bookmark this for the next storm</p>
             <p style={{ fontSize: 13, color: "#4A4E54", margin: "0 0 8px" }}>
-              <a href={SNOW_LINK} style={{ color: "#2B5D8C", fontWeight: 600 }}>woburnworks.com/#snow</a> opens straight to this page.
+              <a href={SNOW_LINK} style={{ color: "#2B5D8C", fontWeight: 600 }}>{SITE_HOST}/#snow</a> opens straight to this page.
             </p>
             <button
               onClick={copy}
@@ -232,7 +233,7 @@ function StreetSearch({ reports, onSelect }) {
           }}
         >
           {results.length === 0 ? (
-            <div style={{ padding: "10px 14px", fontSize: 13.5, color: "#6B6F76" }}>No Woburn street matches “{q}”.</div>
+            <div style={{ padding: "10px 14px", fontSize: 13.5, color: "#6B6F76" }}>No {CITY.name} street matches “{q}”.</div>
           ) : (
             results.map((s) => (
               <button
@@ -540,7 +541,7 @@ export default function PlowTracker() {
   const load = useCallback(async () => {
     try {
       const d = await fetchReports();
-      // Keep only real Woburn streets: anyone can send a report for a made-up
+      // Keep only real streets: anyone can send a report for a made-up
       // street id, and those shouldn't count toward the summary.
       const known = Object.fromEntries(Object.entries(d.streets || {}).filter(([id]) => BY_ID[id]));
       setData({ ...d, streets: known });
@@ -627,7 +628,7 @@ export default function PlowTracker() {
 
   const finePrint = (
     <p style={{ fontSize: 11.5, color: "#8A8F98", lineHeight: 1.5, margin: "14px 0 0" }}>
-      Reports come from residents, not the City of Woburn, and clear after 24 hours. For an
+      Reports come from residents, not the {CITY.government}, and clear after 24 hours. For an
       emergency, call 911.
     </p>
   );

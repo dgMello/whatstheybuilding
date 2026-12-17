@@ -30,8 +30,6 @@ export const PARK_TYPES = {
 // Filter chips: "conservation" matches the park type, the rest match amenities.
 export const PARK_FILTERS = ["all", "playground", "splash pad", "pool", "trails", "fields", "courts", "conservation"];
 
-export const REC_PHONE = "(781) 897-5805";
-
 export function matchesFilter(park, filter) {
   if (filter === "all") return true;
   if (filter === "conservation") return park.type === "conservation";

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from "react";
-import { PARKS, PARK_FILTERS, PARK_TYPES, REC_PHONE, matchesFilter } from "../data/parks.js";
+import { PARKS, PARK_FILTERS, PARK_TYPES, matchesFilter } from "../data/parks.js";
+import { CITY } from "../city.config.js";
 import { PHASES, PHASE_COLORS, PROJECTS } from "../data/projects.js";
 import { MapErrorBoundary, MapPlaceholder, useWide } from "./MapExplorer.jsx";
 import { Badge, SectionLabel, condensed, track } from "./shared.jsx";
@@ -29,10 +30,10 @@ function Intro({ filter, setFilter, count }) {
   return (
     <div style={{ ...card, marginBottom: 12 }}>
       <h2 style={{ ...condensed, fontSize: 22, fontWeight: 800, textTransform: "uppercase", margin: 0, color: "#17191C", lineHeight: 1.1 }}>
-        🌳 Parks of Woburn
+        🌳 Parks of {CITY.name}
       </h2>
       <p style={{ fontSize: 13.5, color: "#4A4E54", margin: "6px 0 10px", lineHeight: 1.5 }}>
-        Every city park, playground, field and conservation area. Tap a park for amenities, hours
+        Every park, playground, field and conservation area. Tap a park for amenities, hours
         and any public works projects there.
       </p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -94,8 +95,7 @@ function ParkRow({ p, onSelect }) {
         )}
       </div>
       <div style={{ fontSize: 12.5, color: "#6B6F76", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {p.hood}
-        {p.amenities.length > 0 && ` · ${p.amenities.join(" · ")}`}
+        {[p.hood, ...p.amenities].filter(Boolean).join(" · ")}
       </div>
     </button>
   );
@@ -116,7 +116,7 @@ function ParkCard({ p, onBack, onJumpProject }) {
         <h3 style={{ ...condensed, fontSize: 24, fontWeight: 800, textTransform: "uppercase", margin: "8px 0 0", color: "#17191C", lineHeight: 1.1 }}>
           {p.name}
         </h3>
-        <p style={{ fontSize: 13, color: "#6B6F76", margin: "3px 0 0" }}>📍 {p.address}</p>
+        {p.address && <p style={{ fontSize: 13, color: "#6B6F76", margin: "3px 0 0" }}>📍 {p.address}</p>}
 
         {p.amenities.length > 0 && (
           <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 10 }}>
@@ -128,7 +128,7 @@ function ParkCard({ p, onBack, onJumpProject }) {
           </div>
         )}
 
-        <p style={{ fontSize: 14, lineHeight: 1.55, color: "#33363B", margin: "12px 0 0" }}>{p.about}</p>
+        {p.about && <p style={{ fontSize: 14, lineHeight: 1.55, color: "#33363B", margin: "12px 0 0" }}>{p.about}</p>}
         {p.hours && (
           <p style={{ fontSize: 13.5, lineHeight: 1.5, color: "#33363B", margin: "10px 0 0" }}>
             <strong>Hours:</strong> {p.hours}
@@ -228,10 +228,15 @@ export default function ParksTab({ onJumpProject }) {
 
   const finePrint = (
     <p style={{ fontSize: 11.5, color: "#8A8F98", lineHeight: 1.5, margin: "14px 0 0" }}>
-      Park outlines come from OpenStreetMap and may not match property lines exactly. Hours change seasonally; confirm with Woburn Recreation,{" "}
-      <a href={`tel:${REC_PHONE.replace(/\D/g, "")}`} style={{ color: "#6B6F76" }}>
-        {REC_PHONE}
-      </a>
+      Park outlines come from OpenStreetMap and may not match property lines exactly. Hours change seasonally; confirm with {CITY.recreation.name}
+      {CITY.recreation.phone && (
+        <>
+          ,{" "}
+          <a href={`tel:${CITY.recreation.phone.replace(/\D/g, "")}`} style={{ color: "#6B6F76" }}>
+            {CITY.recreation.phone}
+          </a>
+        </>
+      )}
       . Locations and outlines © OpenStreetMap contributors (ODbL).
     </p>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import mapboxgl, { STYLE, applyBasemapConfig } from "./mapbox.js";
-import { WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import { CITY } from "../city.config.js";
 import { NO_REPORT_COLOR, PLOW_STATUSES } from "../data/plow.js";
 import { condensed } from "./shared.jsx";
 
@@ -62,8 +62,8 @@ export default function PlowMap({ sections, reports, selected, focusStreet, onSe
     const m = new mapboxgl.Map({
       container: el.current,
       style: STYLE,
-      center: [WOBURN_CENTER[1], WOBURN_CENTER[0]],
-      zoom: WOBURN_ZOOM,
+      center: [CITY.center[1], CITY.center[0]],
+      zoom: CITY.zoom,
       pitch: 0,
       customAttribution: "Street list © OpenStreetMap contributors",
     });
@@ -176,7 +176,7 @@ export default function PlowMap({ sections, reports, selected, focusStreet, onSe
         }
         .ww-plow-tip .mapboxgl-popup-tip { display: none; }
       `}</style>
-      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Map of Woburn streets by plow status" />
+      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label={`Map of ${CITY.name} streets by plow status`} />
 
       {sections.length === 0 && (
         <div

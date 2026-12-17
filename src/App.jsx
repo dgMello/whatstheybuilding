@@ -8,25 +8,31 @@ import HomeTab from "./components/HomeTab.jsx";
 import { useStorm } from "./components/useStorm.js";
 import { PARKS } from "./data/parks.js";
 import SIDEWALK_TOTALS from "./data/sidewalk-totals.json";
+import { CITY, FEATURE_NOUNS, GOV_SHORT, PLACE, joinList } from "./city.config.js";
 
 // Parse "YYYY-MM-DD" as a local date (new Date("YYYY-MM-DD") is UTC midnight,
 // which shows as the previous day in US time zones).
 const [ry, rm, rd] = LAST_REVIEWED.split("-").map(Number);
 const reviewedDate = new Date(ry, rm - 1, rd);
 const reviewedLabel = reviewedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-municipal-projects/";
+const { features } = CITY;
 
 // The plow tracker (and its street list) loads only when someone opens the tab.
 const PlowTracker = lazy(() => import("./components/PlowTracker.jsx"));
 const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
 const SidewalksTab = lazy(() => import("./components/SidewalksTab.jsx"));
 
-// Each tab has a link (Home has none): woburnworks.com/#snow opens the Snow
+// Each tab has a link (Home has none): <domain>/#snow opens the Snow
 // tab, so it can be bookmarked for the next storm. #updates is the Projects
 // tab's Updates view (it used to be its own tab, so old links keep working).
 const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", sidewalks: "sidewalks", snow: "plow", about: "about" };
 const hashName = () => window.location.hash.slice(1);
-const tabFromHash = () => TAB_HASHES[hashName()] || "home";
+// Tabs for features turned off in city.config.js don't exist.
+const TAB_ON = { home: true, projects: true, parks: features.parks, sidewalks: features.sidewalks, plow: features.snow, about: true };
+const tabFromHash = () => {
+  const t = TAB_HASHES[hashName()];
+  return t && TAB_ON[t] ? t : "home";
+};
 
 const parkCount = (test) => PARKS.filter(test).length;
 const PARK_STATS = {
@@ -107,7 +113,7 @@ export default function App() {
     ["sidewalks", "Sidewalks"],
     ["plow", "❄ Snow"],
     ["about", "About"],
-  ];
+  ].filter(([key]) => TAB_ON[key]);
   const stormOpen = !!storm?.active;
 
   // Each tab's own header intro: one line saying what the page is, its count
@@ -118,21 +124,29 @@ export default function App() {
   const noSidewalk = [SIDEWALK_TOTALS.none, "miles of street with no sidewalk"];
   const TAB_INTRO = {
     home: {
-      text: "What's being built, where to play, which streets have sidewalks, and during storms, which are plowed",
-      stats: [projectCount, parkTotal, noSidewalk],
+      text: joinList(
+        [
+          "What's being built",
+          features.parks && "where to play",
+          features.sidewalks && "which streets have sidewalks",
+          features.snow && "during storms, which are plowed",
+        ].filter(Boolean),
+        true
+      ),
+      stats: [projectCount, features.parks && parkTotal, features.sidewalks && noSidewalk].filter(Boolean),
       reviewed: true,
     },
     projects: {
-      text: "Every public works project in Woburn: roads, water and sewer, parks and climate, in plain English",
+      text: `Every public works project in ${CITY.name}: roads, water and sewer, parks and climate, in plain English`,
       stats: [projectCount],
       reviewed: true,
     },
     parks: {
-      text: "Every park, playground, field and conservation area in Woburn",
+      text: `Every park, playground, field and conservation area in ${CITY.name}`,
       stats: [parkTotal],
     },
     sidewalks: {
-      text: "Which Woburn streets have sidewalks on both sides, one side, or none",
+      text: `Which ${CITY.name} streets have sidewalks on both sides, one side, or none`,
       stats: [noSidewalk],
     },
     plow: {
@@ -206,13 +220,13 @@ export default function App() {
                   textTransform: "uppercase",
                 }}
               >
-                Woburn Works
+                {CITY.siteName}
               </h1>
               <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#B9BDC2" }}>
-                Public projects, parks, sidewalks and snow plowing in Woburn, MA, all in one place
+                {FEATURE_NOUNS[0].toUpperCase() + FEATURE_NOUNS.slice(1)} in {PLACE}, all in one place
               </p>
               <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#8A8F98" }}>
-                An independent site, not run by the City of Woburn
+                An independent site, not run by the {CITY.government}
               </p>
             </div>
           </div>
@@ -283,17 +297,25 @@ export default function App() {
             }}
           >
             <strong>Heads up:</strong> this site hasn't been updated since {reviewedLabel}, so some
-            project information may be out of date. For current status, check the{" "}
-            <a href={CITY_PROJECTS_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#2B5D8C" }}>
-              City of Woburn's construction projects page
-            </a>
-            .
+            project information may be out of date. For current status, check
+            {CITY.projectsPageUrl ? (
+              <>
+                {" "}the{" "}
+                <a href={CITY.projectsPageUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#2B5D8C" }}>
+                  {CITY.government}'s construction projects page
+                </a>
+                .
+              </>
+            ) : (
+              <> with the {CITY.government}.</>
+            )}
           </div>
         )}
         {tab === "home" && (
           <HomeTab
             stats={{ projects: PROJECTS.length, underConstruction: active, complete, ...PARK_STATS }}
             storm={storm}
+            features={features}
             onGo={go}
             onJump={jumpToProject}
           />
@@ -410,9 +432,10 @@ export default function App() {
         {tab === "about" && <AboutTab />}
 
         <p style={{ fontSize: 11.5, color: "#8A8F98", textAlign: "center", marginTop: 20, lineHeight: 1.5 }}>
-          Woburn Works · woburnworks.com · Data compiled from public City of Woburn, MassDOT, and
-          news sources. We do our best to keep it accurate, but can't guarantee it — check the
-          linked sources or the City for official information. Not affiliated with the City of Woburn.
+          {CITY.siteName} · {CITY.domain ? `${CITY.domain} · ` : ""}Data compiled from public {CITY.government}
+          {CITY.massdotTownId ? ", MassDOT, and" : " and"} news sources. We do our best to keep it accurate, but can't
+          guarantee it — check the linked sources or the {GOV_SHORT} for official information. Not affiliated with the{" "}
+          {CITY.government}.
           <br />
           Corrections or tips:{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6B6F76" }}>

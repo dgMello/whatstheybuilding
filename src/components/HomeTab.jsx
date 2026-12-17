@@ -1,6 +1,7 @@
-import { condensed } from "./shared.jsx";
+import { SITE_HOST, condensed } from "./shared.jsx";
 import { UpdatesFeed } from "./panels.jsx";
 import SIDEWALK_TOTALS from "../data/sidewalk-totals.json";
+import { CITY, GOV_SHORT, joinList } from "../city.config.js";
 
 // The landing page: one card per section, then the newest project updates.
 // During a storm the Snow card moves first and turns bright.
@@ -36,7 +37,7 @@ function SectionCard({ accent, bright, title, big, detail, about, cta, onClick }
   );
 }
 
-export default function HomeTab({ stats, storm, onGo, onJump }) {
+export default function HomeTab({ stats, storm, features, onGo, onJump }) {
   const open = !!storm?.active;
   const snow = (
     <SectionCard
@@ -49,7 +50,7 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
       about={
         open
           ? "Is your street plowed? See what neighbors are reporting, block by block, and add yours in one tap."
-          : "During winter storms, neighbors report which streets are plowed, block by block. Bookmark woburnworks.com/#snow for the next storm."
+          : `During winter storms, neighbors report which streets are plowed, block by block. Bookmark ${SITE_HOST}/#snow for the next storm.`
       }
       cta={open ? "Check or report your street" : "See how it works"}
       onClick={() => onGo("plow")}
@@ -66,7 +67,7 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
       cta="See the projects"
       onClick={() => onGo("projects")}
     />,
-    <SectionCard
+    features.parks && <SectionCard
       key="parks"
       accent="#2F8F4E"
       title="Parks"
@@ -76,7 +77,7 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
       cta="Find a park"
       onClick={() => onGo("parks")}
     />,
-    <SectionCard
+    features.sidewalks && <SectionCard
       key="sidewalks"
       accent="#C0392B"
       title="Sidewalks"
@@ -86,18 +87,26 @@ export default function HomeTab({ stats, storm, onGo, onJump }) {
       cta="See the sidewalk map"
       onClick={() => onGo("sidewalks")}
     />,
-    snow,
-  ];
-  if (open) cards.unshift(cards.pop());
+    features.snow && snow,
+  ].filter(Boolean);
+  if (open && features.snow) cards.unshift(cards.pop());
 
   return (
     <div>
       <h2 style={{ ...condensed, fontSize: 26, fontWeight: 800, textTransform: "uppercase", margin: "4px 0 4px", color: "#17191C" }}>
-        What's happening around Woburn
+        What's happening around {CITY.name}
       </h2>
       <p style={{ fontSize: 14.5, color: "#4A4E54", lineHeight: 1.55, margin: "0 0 14px", maxWidth: 680 }}>
-        What the City is building, where the parks are, which streets have sidewalks, and during storms, which are plowed. All in one
-        place, in plain language.
+        {joinList(
+          [
+            `What the ${GOV_SHORT} is building`,
+            features.parks && "where the parks are",
+            features.sidewalks && "which streets have sidewalks",
+            features.snow && "during storms, which are plowed",
+          ].filter(Boolean),
+          true
+        )}
+        . All in one place, in plain language.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 22 }}>
         {cards}
