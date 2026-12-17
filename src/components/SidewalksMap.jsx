@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import mapboxgl, { STYLE, applyBasemapConfig } from "./mapbox.js";
-import { WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import { CITY } from "../city.config.js";
 import { COVERAGE, matchesSidewalkFilter } from "../data/sidewalks.js";
 import { SCHOOLS } from "../data/schools.js";
 import { PATH_STYLE } from "../data/walkcheck.js";
 import { condensed } from "./shared.jsx";
 
-// Every Woburn street colored by sidewalk coverage (MassDOT Road Inventory).
+// Every street colored by sidewalk coverage (MassDOT Road Inventory).
 // Private/unaccepted ways are dashed. Streets outside the active filter fade
 // out. Click a street to select it; the selected street is outlined in black
 // and framed. Schools are always marked. In walk mode (`walk` set) taps set
@@ -109,8 +109,8 @@ export default function SidewalksMap({ segments, filter, selectedStreet, onSelec
     const m = new mapboxgl.Map({
       container: el.current,
       style: STYLE,
-      center: [WOBURN_CENTER[1], WOBURN_CENTER[0]],
-      zoom: WOBURN_ZOOM,
+      center: [CITY.center[1], CITY.center[0]],
+      zoom: CITY.zoom,
       pitch: 0,
       customAttribution: "Sidewalk data: MassDOT Road Inventory",
     });
@@ -292,7 +292,7 @@ export default function SidewalksMap({ segments, filter, selectedStreet, onSelec
         .ww-school:hover { background: #EAF1F8; }
         .ww-school span:first-child { font-size: 14px; }
       `}</style>
-      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Map of Woburn streets by sidewalk coverage" />
+      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label={`Map of ${CITY.name} streets by sidewalk coverage`} />
 
       <div
         style={{

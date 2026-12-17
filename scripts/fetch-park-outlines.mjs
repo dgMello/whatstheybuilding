@@ -13,6 +13,7 @@
 import { writeFile } from "node:fs/promises";
 import { PARKS } from "../src/data/parks.js";
 import { overpass } from "./overpass.mjs";
+import { userAgent } from "./city.mjs";
 
 const OUT = new URL("../src/data/park-outlines.json", import.meta.url);
 // A shape whose nearest edge is farther than this from the park's pin is
@@ -102,7 +103,7 @@ function distanceTo([lat, lng], multi) {
 }
 
 console.log(`Fetching ${wanted.length} park shapes from OpenStreetMap…`);
-const { elements } = await overpass(QUERY, "woburnworks.com park outlines");
+const { elements } = await overpass(QUERY, userAgent("park outlines"));
 const byRef = new Map(elements.map((e) => [`${e.type}/${e.id}`, e]));
 
 const outlines = {};

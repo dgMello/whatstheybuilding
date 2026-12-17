@@ -19,10 +19,6 @@ export const PHASES = ["Planning", "Design", "Construction", "Complete"];
 export const PHASE_COLORS = ["#8A8F98", "#2B5D8C", "#E8630A", "#1F7A5C"];
 export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & Climate"];
 
-// Map center (Woburn City Hall) and default zoom for the Mapbox map.
-export const WOBURN_CENTER = [42.4792, -71.1526];
-export const WOBURN_ZOOM = 13;
-
 // The date a person last confirmed this data is current (YYYY-MM-DD). Bump it in
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site

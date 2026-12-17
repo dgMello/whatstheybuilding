@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import mapboxgl, { STYLE, applyBasemapConfig } from "./mapbox.js";
-import { WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import { CITY } from "../city.config.js";
 import { PARK_TYPES } from "../data/parks.js";
 import OUTLINE_DATA from "../data/park-outlines.json";
 import { condensed } from "./shared.jsx";
@@ -208,8 +208,8 @@ export default function ParksMap({ parks, allParks, selected, onSelect, height }
     const m = new mapboxgl.Map({
       container: el.current,
       style: STYLE,
-      center: [WOBURN_CENTER[1], WOBURN_CENTER[0]],
-      zoom: WOBURN_ZOOM,
+      center: [CITY.center[1], CITY.center[0]],
+      zoom: CITY.zoom,
       pitch: 0,
       customAttribution: "Park locations © OpenStreetMap contributors",
     });
@@ -413,7 +413,7 @@ export default function ParksMap({ parks, allParks, selected, onSelect, height }
         }
         .ww-park-tip .mapboxgl-popup-tip { display: none; }
       `}</style>
-      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Map of Woburn parks" />
+      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label={`Map of ${CITY.name} parks`} />
 
       {EDIT_MODE && selectedPark && !selectedOsm && !selectedOutline && (
         <button onClick={addOutline} style={editBtn}>

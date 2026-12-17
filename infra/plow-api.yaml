@@ -1,6 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Woburn Works — snow plow reports API. One Lambda (public Function URL) and
+  whatstheybuilding — snow plow reports API (Woburn Works by default; see
+  the parameters for another town). One Lambda (public Function URL) and
   one DynamoDB table, plus a scheduled storm check. Residents report whether
   their street has been plowed; reports expire after 24 hours. Reporting is
   open only during winter storms. This is the site's only backend: everything
@@ -17,7 +18,7 @@ Description: >
 #
 # Storm switch: reporting is open only while a storm is on.
 #   StormMode=auto (default): StormCheckFunction polls National Weather Service
-#     alerts for Woburn every 10 min. A winter storm alert (see EVENTS) that has
+#     alerts for the town (StormPoint) every 10 min. A winter storm alert (see EVENTS) that has
 #     started or starts within 6h opens reporting until 24h after the alert ends.
 #   StormMode=on / off: force it open or closed (takes effect in about a minute):
 #     aws cloudformation deploy --template-file infra/plow-api.yaml \
@@ -36,10 +37,29 @@ Description: >
 # IP (plus street), kept at most 2 hours via DynamoDB TTL. Reports hold only
 # street id, status and time.
 #
-# Cost at Woburn scale: effectively $0 (Lambda + on-demand DynamoDB free tier).
+# Cost at one-town scale: effectively $0 (Lambda + on-demand DynamoDB free tier).
 # ---------------------------------------------------------------------------
 
+# Another town: deploy under its own stack name and set SiteSlug, StormPoint,
+# NwsUserAgent and AllowedOrigins, e.g.
+#   --stack-name burlington-works-plow --parameter-overrides SiteSlug=burlington-works \
+#     StormPoint=42.5048,-71.1956 "NwsUserAgent=burlingtonworks.org (hi@burlingtonworks.org)" \
+#     AllowedOrigins=https://burlingtonworks.org,http://localhost:5173
+# then put the ApiUrl output in plowApiUrl in src/city.config.js.
+
 Parameters:
+  SiteSlug:
+    Type: String
+    Default: woburn-works
+    Description: Prefix for the table and function names (keep woburn-works for Woburn; changing it on an existing stack replaces the table)
+  StormPoint:
+    Type: String
+    Default: "42.4793,-71.1523"
+    Description: lat,lng whose National Weather Service alerts open reporting (the town center)
+  NwsUserAgent:
+    Type: String
+    Default: "woburnworks.com (info@woburnworks.com)"
+    Description: Site and contact email sent to the weather service, which asks for one
   AllowedOrigins:
     Type: CommaDelimitedList
     Default: "https://woburnworks.com,https://www.woburnworks.com,https://main.d39qgc4jgr19be.amplifyapp.com,http://localhost:5173,http://localhost:4173"
@@ -54,7 +74,7 @@ Resources:
   ReportsTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: woburn-works-plow
+      TableName: !Sub "${SiteSlug}-plow"
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - { AttributeName: pk, AttributeType: S }
@@ -92,7 +112,7 @@ Resources:
   Function:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: woburn-works-plow
+      FunctionName: !Sub "${SiteSlug}-plow"
       Runtime: nodejs22.x
       Handler: index.handler
       Role: !GetAtt FunctionRole.Arn
@@ -202,7 +222,7 @@ Resources:
   StormCheckFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: woburn-works-plow-storm-check
+      FunctionName: !Sub "${SiteSlug}-plow-storm-check"
       Runtime: nodejs22.x
       Handler: index.handler
       Role: !GetAtt FunctionRole.Arn
@@ -211,21 +231,23 @@ Resources:
       Environment:
         Variables:
           TABLE: !Ref ReportsTable
+          POINT: !Ref StormPoint
+          UA: !Ref NwsUserAgent
       Code:
         ZipFile: |
           // Opens snow reporting while the National Weather Service has a winter storm
-          // alert for Woburn. Writes one item (pk S) whose `until` the API checks; it
+          // alert for the town (POINT). Writes one item (pk S) whose `until` the API checks; it
           // only ever moves later, and simply lapses once alerts stop.
           const { DynamoDBClient, UpdateItemCommand } = require("@aws-sdk/client-dynamodb");
           const db = new DynamoDBClient({});
-          const URL = "https://api.weather.gov/alerts/active?point=42.4793,-71.1523";
+          const URL = "https://api.weather.gov/alerts/active?point=" + process.env.POINT;
           const EVENTS = ["Winter Storm Warning", "Winter Storm Watch", "Blizzard Warning",
             "Winter Weather Advisory", "Snow Squall Warning", "Ice Storm Warning"];
           const t = (iso) => Date.parse(iso) / 1000;
 
           exports.handler = async () => {
             const r = await fetch(URL, {
-              headers: { "user-agent": "woburnworks.com (info@woburnworks.com)", accept: "application/geo+json" },
+              headers: { "user-agent": process.env.UA, accept: "application/geo+json" },
               signal: AbortSignal.timeout(8000),
             });
             if (!r.ok) throw new Error("NWS HTTP " + r.status);
@@ -257,7 +279,7 @@ Resources:
   StormCheckSchedule:
     Type: AWS::Events::Rule
     Properties:
-      Description: Check National Weather Service alerts for Woburn
+      Description: !Sub "Check National Weather Service alerts for ${SiteSlug}"
       ScheduleExpression: rate(10 minutes)
       State: ENABLED
       Targets:
@@ -315,5 +337,5 @@ Resources:
 
 Outputs:
   ApiUrl:
-    Description: Paste into PLOW_API_URL in src/data/plow.js
+    Description: Paste into plowApiUrl in src/city.config.js
     Value: !GetAtt FunctionUrl.FunctionUrl

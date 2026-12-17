@@ -1,4 +1,4 @@
-// Builds src/data/woburn-sidewalks.json (and the small sidewalk-totals.json): which side(s) of every Woburn street
+// Builds src/data/sidewalk-streets.json (and the small sidewalk-totals.json): which side(s) of every street in the town
 // have a sidewalk, from MassDOT's Road Inventory (public domain; credited as
 // "Source: MassDOT" in the Sidewalks tab).
 //
@@ -12,11 +12,16 @@
 // one feature, so a tap on the map highlights every stretch alike.
 
 import { writeFile } from "node:fs/promises";
+import { CITY, userAgent } from "./city.mjs";
 
-const OUT = new URL("../src/data/woburn-sidewalks.json", import.meta.url);
+const OUT = new URL("../src/data/sidewalk-streets.json", import.meta.url);
 const TOTALS = new URL("../src/data/sidewalk-totals.json", import.meta.url);
 const LAYER = "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/MapServer/0/query";
-const WOBURN = 347; // MassDOT city id
+const TOWN = CITY.massdotTownId; // MassDOT town id (the layer's City field)
+if (!TOWN) {
+  console.error("massdotTownId isn't set in src/city.config.js. MassDOT sidewalk data covers Massachusetts towns only.");
+  process.exit(1);
+}
 const PAGE = 2000; // the layer's maxRecordCount
 const FIELDS = ["St_Name", "Lt_Sidewlk", "Rt_Sidewlk", "F_F_Class", "Jurisdictn", "Facility", "Length"];
 
@@ -24,7 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function page(offset) {
   const params = new URLSearchParams({
-    where: `City=${WOBURN}`,
+    where: `City=${Number(TOWN)}`,
     outFields: FIELDS.join(","),
     outSR: "4326",
     geometryPrecision: "5",
@@ -42,7 +47,7 @@ async function page(offset) {
     try {
       const res = await fetch(LAYER, {
         method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "woburnworks.com sidewalk map" },
+        headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": userAgent("sidewalk map") },
         body: params,
         signal: AbortSignal.timeout(120_000),
       });
@@ -78,13 +83,13 @@ function classify(a) {
 
 const features = [];
 for (let offset = 0; ; offset += PAGE) {
-  console.log(`Fetching Woburn road segments ${offset + 1}–${offset + PAGE} from MassDOT…`);
+  console.log(`Fetching ${CITY.name} road segments ${offset + 1}–${offset + PAGE} from MassDOT…`);
   const d = await page(offset);
   features.push(...d.features);
   if (d.features.length < PAGE && !d.exceededTransferLimit) break;
 }
 console.log(`${features.length} segments`);
-if (features.length < 1000) throw new Error(`Only ${features.length} segments came back; not overwriting.`);
+if (features.length < 50) throw new Error(`Only ${features.length} segments came back; not overwriting.`);
 
 const groups = new Map();
 let skipped = 0;
@@ -158,4 +163,4 @@ await writeFile(
     segments,
   })
 );
-console.log(`Wrote ${segments.length} features to src/data/woburn-sidewalks.json`);
+console.log(`Wrote ${segments.length} features to src/data/sidewalk-streets.json`);

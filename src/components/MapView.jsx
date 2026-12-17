@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import mapboxgl, { STYLE, applyBasemapConfig } from "./mapbox.js";
-import { PHASES, PHASE_COLORS, PROJECTS, WOBURN_CENTER, WOBURN_ZOOM } from "../data/projects.js";
+import { PHASES, PHASE_COLORS, PROJECTS } from "../data/projects.js";
+import { CITY } from "../city.config.js";
 import ProjectCard from "./ProjectCard.jsx";
 import { EDIT_MODE, EditPanel, coordsLine, round5, usePinEdits } from "./pinEdit.jsx";
 
@@ -147,8 +148,8 @@ export default function MapView({ projects, citywide, selected, onSelect, height
     map.current = new mapboxgl.Map({
       container: el.current,
       style: STYLE,
-      center: lngLat(WOBURN_CENTER),
-      zoom: WOBURN_ZOOM,
+      center: lngLat(CITY.center),
+      zoom: CITY.zoom,
     });
     map.current.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "top-right");
     map.current.on("style.load", () => {
@@ -246,7 +247,7 @@ export default function MapView({ projects, citywide, selected, onSelect, height
       }}
     >
       <style>{PIN_CSS}</style>
-      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label="Map of Woburn projects" />
+      <div ref={el} style={{ position: "absolute", inset: 0 }} role="region" aria-label={`Map of ${CITY.name} projects`} />
 
       {/* Sits under Mapbox's zoom/compass control in the top-right corner. */}
       <button

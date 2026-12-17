@@ -3,13 +3,14 @@
 //
 // A walking route comes from the Mapbox Directions API (walking profile). The
 // route is then matched, every few meters, to the nearest MassDOT street
-// segment in woburn-sidewalks.json, so each stretch of the walk gets that
+// segment in sidewalk-streets.json, so each stretch of the walk gets that
 // street's sidewalk coverage. A stretch far from any street is a path (a park
 // path, a school driveway, a cut-through). Addresses are looked up with the
-// Mapbox Geocoding API. Nothing about the walk is stored by Woburn Works;
+// Mapbox Geocoding API. Nothing about the walk is stored by the site;
 // the start and end points go to Mapbox to get the route.
 // ---------------------------------------------------------------------------
 import { MAPBOX_TOKEN } from "../components/mapboxToken.js";
+import { CITY, PLACE } from "../city.config.js";
 
 // How a stretch that isn't along any MassDOT street is shown.
 export const PATH_STYLE = { label: "Path or walkway", color: "#5B7FA6" };
@@ -18,7 +19,7 @@ const SAMPLE_M = 8; // route is checked every this many meters
 const MATCH_M = 22; // a street within this distance is the one being walked along
 const MIN_STRETCH_M = 30; // shorter stretches (mostly intersections) fold into their neighbors
 const CELL_M = 60;
-export const WOBURN_BBOX = [-71.215, 42.44, -71.1, 42.535];
+export const CITY_BBOX = CITY.bbox;
 
 // ---- local flat coordinates in meters, good enough at city scale ----
 const LAT0 = 42.48, LNG0 = -71.15;
@@ -173,12 +174,12 @@ export async function walkingRoutes(from, to, signal) {
   return data.routes.map((r) => ({ coords: r.geometry.coordinates, meters: r.distance, seconds: r.duration }));
 }
 
-// Address search, limited to Woburn and its edges.
+// Address search, limited to the town and its edges.
 export async function searchAddress(q, signal) {
-  const query = /,/.test(q) ? q : `${q}, Woburn, MA`;
+  const query = /,/.test(q) ? q : `${q}, ${PLACE}`;
   const params = new URLSearchParams({
     q: query,
-    bbox: WOBURN_BBOX.join(","),
+    bbox: CITY_BBOX.join(","),
     proximity: `${LNG0},${LAT0}`,
     types: "address,street",
     country: "us",

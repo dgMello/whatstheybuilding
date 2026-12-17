@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
-import DATA from "../data/woburn-sidewalks.json";
+import DATA from "../data/sidewalk-streets.json";
+import { CITY } from "../city.config.js";
 import TOTALS from "../data/sidewalk-totals.json";
 import { COVERAGE, MASSDOT_URL, SIDEWALK_FILTERS, describeWidths, fmtMiles } from "../data/sidewalks.js";
 import { analyzeRoute, walkingRoutes } from "../data/walkcheck.js";
@@ -57,7 +58,7 @@ function Summary({ filter, setFilter }) {
   return (
     <div style={card}>
       <h2 style={{ ...condensed, fontSize: 22, fontWeight: 800, textTransform: "uppercase", margin: 0, color: "#17191C", lineHeight: 1.1 }}>
-        🚶 Sidewalks in Woburn
+        🚶 Sidewalks in {CITY.name}
       </h2>
       <p style={{ fontSize: 13.5, color: "#4A4E54", margin: "6px 0 10px", lineHeight: 1.5 }}>
         Which streets have a sidewalk on both sides, one side, or none. Tap a street for details.
@@ -151,7 +152,7 @@ function StreetSearch({ onSelect }) {
           }}
         >
           {results.length === 0 ? (
-            <div style={{ padding: "10px 14px", fontSize: 13.5, color: "#6B6F76" }}>No Woburn street matches “{q}”.</div>
+            <div style={{ padding: "10px 14px", fontSize: 13.5, color: "#6B6F76" }}>No {CITY.name} street matches “{q}”.</div>
           ) : (
             results.map((n) => (
               <button
@@ -197,7 +198,7 @@ function StreetCard({ name, onBack }) {
           {name}
         </h3>
         <p style={{ fontSize: 12.5, color: "#6B6F76", margin: "3px 0 10px" }}>
-          {fmtMiles(total)} in Woburn{priv ? " · private or unaccepted way" : ""}
+          {fmtMiles(total)} in {CITY.name}{priv ? " · private or unaccepted way" : ""}
         </p>
         <SectionLabel>Sidewalks along this street</SectionLabel>
         {segs.map((s) => (
