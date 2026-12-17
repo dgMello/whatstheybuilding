@@ -7,6 +7,7 @@ import { UpdatesFeed, AboutTab } from "./components/panels.jsx";
 import HomeTab from "./components/HomeTab.jsx";
 import { useStorm } from "./components/useStorm.js";
 import { PARKS } from "./data/parks.js";
+import SIDEWALK_TOTALS from "./data/sidewalk-totals.json";
 
 // Parse "YYYY-MM-DD" as a local date (new Date("YYYY-MM-DD") is UTC midnight,
 // which shows as the previous day in US time zones).
@@ -18,11 +19,12 @@ const CITY_PROJECTS_URL = "https://woburnma.gov/government/engineering/proposed-
 // The plow tracker (and its street list) loads only when someone opens the tab.
 const PlowTracker = lazy(() => import("./components/PlowTracker.jsx"));
 const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
+const SidewalksTab = lazy(() => import("./components/SidewalksTab.jsx"));
 
 // Each tab has a link (Home has none): woburnworks.com/#snow opens the Snow
 // tab, so it can be bookmarked for the next storm. #updates is the Projects
 // tab's Updates view (it used to be its own tab, so old links keep working).
-const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", snow: "plow", about: "about" };
+const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", sidewalks: "sidewalks", snow: "plow", about: "about" };
 const hashName = () => window.location.hash.slice(1);
 const tabFromHash = () => TAB_HASHES[hashName()] || "home";
 
@@ -90,7 +92,7 @@ export default function App() {
   );
 
   // The map view gets a wider layout so the map and sidebar fit side by side.
-  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "home" ? 1180 : 640;
+  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "sidewalks" || tab === "home" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
@@ -102,6 +104,7 @@ export default function App() {
     ["home", "Home"],
     ["projects", "Projects"],
     ["parks", "Parks"],
+    ["sidewalks", "Sidewalks"],
     ["plow", "❄ Snow"],
     ["about", "About"],
   ];
@@ -112,10 +115,11 @@ export default function App() {
   // the Home cards.
   const projectCount = [PROJECTS.length, "projects"];
   const parkTotal = [PARK_STATS.parks, "parks & open spaces"];
+  const noSidewalk = [SIDEWALK_TOTALS.none, "miles of street with no sidewalk"];
   const TAB_INTRO = {
     home: {
-      text: "What's being built, where to play, and during storms, which streets are plowed",
-      stats: [projectCount, parkTotal],
+      text: "What's being built, where to play, which streets have sidewalks, and during storms, which are plowed",
+      stats: [projectCount, parkTotal, noSidewalk],
       reviewed: true,
     },
     projects: {
@@ -126,6 +130,10 @@ export default function App() {
     parks: {
       text: "Every park, playground, field and conservation area in Woburn",
       stats: [parkTotal],
+    },
+    sidewalks: {
+      text: "Which Woburn streets have sidewalks on both sides, one side, or none",
+      stats: [noSidewalk],
     },
     plow: {
       text: "Neighbors report which streets are plowed, block by block, during winter storms",
@@ -201,7 +209,7 @@ export default function App() {
                 Woburn Works
               </h1>
               <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#B9BDC2" }}>
-                Public projects, parks and snow plowing in Woburn, MA, all in one place
+                Public projects, parks, sidewalks and snow plowing in Woburn, MA, all in one place
               </p>
               <p style={{ margin: "2px 0 0", fontSize: 11.5, color: "#8A8F98" }}>
                 An independent site, not run by the City of Woburn
@@ -390,6 +398,12 @@ export default function App() {
         {tab === "parks" && (
           <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
             <ParksTab onJumpProject={jumpToProject} />
+          </Suspense>
+        )}
+
+        {tab === "sidewalks" && (
+          <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
+            <SidewalksTab />
           </Suspense>
         )}
 
