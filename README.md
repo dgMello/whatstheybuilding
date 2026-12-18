@@ -51,6 +51,8 @@ on, tokens), plus the data files in `src/data/`. To make a site for your town:
    `NwsUserAgent` and `AllowedOrigins`, then set `plowApiUrl`. Until then the
    Snow tab shows the street map and says reporting isn't live yet. Turn the
    tab off with `features.snow: false`.
+8. **Security headers:** in `customHttp.yml`, swap in your plow API URL and
+   GoatCounter host (or remove them). Amplify applies the file on deploy.
 
 Tabs can be turned off one by one in `features` in `src/city.config.js`. The
 page title and social preview text in `index.html` are filled in from the

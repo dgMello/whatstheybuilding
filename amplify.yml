@@ -3,6 +3,9 @@ frontend:
   phases:
     preBuild:
       commands:
+        # Vite 8 needs Node 20.19+ or 22.12+; the build image's default can be older.
+        - nvm use 22 || nvm install 22
+        - node -v
         - npm ci
     build:
       commands:

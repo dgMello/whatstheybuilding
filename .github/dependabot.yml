@@ -1,0 +1,17 @@
+# Weekly pull requests for npm updates. Security fixes come as soon as they're
+# published, once "Dependabot security updates" is on in the repo's settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # One PR for all the build tools instead of one each.
+      build-tools:
+        dependency-type: development
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
