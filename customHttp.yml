@@ -1,0 +1,37 @@
+# Security headers for every response, applied by Amplify Hosting on deploy
+# (https://docs.aws.amazon.com/amplify/latest/userguide/custom-header-YAML-format.html).
+#
+# The Content-Security-Policy starts as Report-Only: browsers log anything it
+# would block in the console but block nothing. After a week of the live site
+# working with a clean console (maps, address search, snow reports, GoatCounter),
+# rename the key to Content-Security-Policy to enforce it.
+#
+# Forks: replace the plow API URL and the GoatCounter host with your own (see
+# src/city.config.js), or drop them if you don't use those features.
+customHeaders:
+  - pattern: '**'
+    headers:
+      - key: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      - key: X-Content-Type-Options
+        value: nosniff
+      - key: X-Frame-Options
+        value: DENY
+      - key: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - key: Permissions-Policy
+        value: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
+      - key: Content-Security-Policy-Report-Only
+        value: >-
+          default-src 'self';
+          script-src 'self' https://gc.zgo.at;
+          style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+          font-src 'self' https://fonts.gstatic.com;
+          img-src 'self' data: blob: https://*.mapbox.com https://douglasmello.goatcounter.com;
+          connect-src 'self' https://*.mapbox.com https://fkdnp3yuxiucqvctydvuwunmrm0rcodv.lambda-url.us-east-1.on.aws https://douglasmello.goatcounter.com;
+          worker-src 'self' blob:;
+          child-src 'self' blob:;
+          object-src 'none';
+          base-uri 'self';
+          form-action 'self';
+          frame-ancestors 'none'
