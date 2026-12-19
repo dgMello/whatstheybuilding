@@ -72,7 +72,8 @@ function Summary({ filter, setFilter }) {
         ))}
       </div>
       <p style={{ fontSize: 11.5, color: "#8A8F98", margin: "8px 0 10px", lineHeight: 1.45 }}>
-        Public streets. {TOTALS.nodata} miles have no sidewalk data; {TOTALS.private} miles of private ways aren't counted.
+        Public streets. {TOTALS.nodata} miles have no sidewalk data; {TOTALS.private} miles of private ways
+        {TOTALS.trail ? ` and ${TOTALS.trail} miles of walking trails` : ""} aren't counted.
       </p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {SIDEWALK_FILTERS.map(([k, label]) => (
@@ -214,6 +215,7 @@ function StreetCard({ name, onBack }) {
               {describeWidths(s) && <span style={{ display: "block", fontSize: 12.5, color: "#4A4E54" }}>{describeWidths(s)}</span>}
               {s.unk && <span style={{ display: "block", fontSize: 12, color: "#8A5A00" }}>The other side isn't recorded.</span>}
               {s.cov === "nodata" && <span style={{ display: "block", fontSize: 12.5, color: "#4A4E54" }}>MassDOT has no sidewalk record here.</span>}
+              {s.note && <span style={{ display: "block", fontSize: 12.5, color: "#4A4E54" }}>{s.note}</span>}
             </span>
             <span style={{ fontSize: 12.5, color: "#6B6F76", whiteSpace: "nowrap" }}>{fmtMiles(s.miles)}</span>
           </div>

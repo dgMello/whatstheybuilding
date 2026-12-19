@@ -6,7 +6,8 @@
 // segment, merged into one feature per street + identical sidewalk values.
 // Each feature: { id, street, cov, miles, ft?: [left, right] (feet, null = not
 // recorded), priv?: 1 (unaccepted/private way), unk?: 1 (one side has a
-// sidewalk, the other isn't recorded), art?: 1 (arterial), lines }.
+// sidewalk, the other isn't recorded), art?: 1 (arterial), note? (why a street
+// is a trail, from sidewalk-overrides.json), lines }.
 // ---------------------------------------------------------------------------
 
 export const COVERAGE = {
@@ -14,6 +15,8 @@ export const COVERAGE = {
   one: { label: "One side", short: "One side", color: "#E0A100" },
   none: { label: "No sidewalk", short: "None", color: "#C0392B" },
   nodata: { label: "No data", short: "No data", color: "#A0A4AA" },
+  // Marked by hand in sidewalk-overrides.json: a walking trail, no sidewalk needed.
+  trail: { label: "Walking trail", short: "Trail", color: "#7A6A3A" },
   highway: { label: "Highway", short: "Highway", color: "#C9CCD1" },
 };
 

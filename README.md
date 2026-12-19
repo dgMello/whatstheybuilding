@@ -126,6 +126,13 @@ know against Street View, and fix what residents report through the tab's
 "Tell us" link. Totals cover public streets only; private (unaccepted) ways are
 drawn dashed and not counted.
 
+Some "streets" in MassDOT's data are really walking trails (Woburn Parkway
+along Horn Pond, for example), so they shouldn't count as missing a sidewalk.
+List them in `src/data/sidewalk-overrides.json` under `trails`, as the street
+name shown on the map with a one-line note, then run `npm run sidewalks`.
+They're drawn as "Walking trail", show the note, and are left out of the
+sidewalk totals and the gaps list.
+
 The tab's **Check a walk** mode finds a walking route between any two places
 (an address, a school, the user's location, or a tap on the map) with Mapbox's
 Directions API, then shows how much of it runs along streets with sidewalks on

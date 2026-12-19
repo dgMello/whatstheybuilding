@@ -264,7 +264,12 @@ const empty = { generated: today };
 await writeFile(src("data/streets.json"), JSON.stringify({ ...empty, source: "© OpenStreetMap contributors (ODbL)", streets: [] }));
 await writeFile(src("data/park-outlines.json"), JSON.stringify({ ...empty, source: "© OpenStreetMap contributors (ODbL)", outlines: {} }));
 await writeFile(src("data/sidewalk-streets.json"), JSON.stringify({ ...empty, source: "MassDOT Road Inventory (public domain)", segments: [] }));
-await writeFile(src("data/sidewalk-totals.json"), JSON.stringify({ ...empty, both: 0, one: 0, none: 0, nodata: 0, private: 0 }, null, 2) + "\n");
+await writeFile(src("data/sidewalk-totals.json"), JSON.stringify({ ...empty, both: 0, one: 0, none: 0, nodata: 0, trail: 0, private: 0 }, null, 2) + "\n");
+// The old town's hand corrections don't apply to the new one.
+await writeFile(
+  src("data/sidewalk-overrides.json"),
+  JSON.stringify({ about: "Local corrections to MassDOT's sidewalk data, applied by npm run sidewalks. trails: street name (as on the map) -> note.", trails: {} }, null, 2) + "\n"
+);
 
 // ----------------------------------------------------- 8. fetch the rest
 const run = (script) => {

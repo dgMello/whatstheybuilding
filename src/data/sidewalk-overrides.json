@@ -1,0 +1,6 @@
+{
+  "about": "Local corrections to MassDOT's sidewalk data, applied by npm run sidewalks. trails: street name (as on the map) -> note. Those streets are shown as walking trails, not as streets missing a sidewalk, and left out of the sidewalk totals.",
+  "trails": {
+    "Woburn Parkway": "A walking trail along Horn Pond, so it doesn't need a sidewalk."
+  }
+}
