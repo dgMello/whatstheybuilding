@@ -100,6 +100,7 @@ export default function SidewalksMap({ segments, filter, selectedStreet, onSelec
   const walkDataRef = useRef(walkData);
   walkDataRef.current = walkData;
   const data = useMemo(() => toGeoJSON(segments, filter), [segments, filter]);
+  const HAS_TRAILS = useMemo(() => segments.some((s) => s.cov === "trail"), [segments]);
   const dataRef = useRef(data);
   dataRef.current = data;
   const selRef = useRef(selectedStreet);
@@ -311,6 +312,7 @@ export default function SidewalksMap({ segments, filter, selectedStreet, onSelec
         {[
           ...["both", "one", "none"].map((k) => [COVERAGE[k].label, COVERAGE[k].color, false]),
           ["No data / highway", COVERAGE.nodata.color, false],
+          ...(HAS_TRAILS ? [[COVERAGE.trail.label, COVERAGE.trail.color, false]] : []),
           ...(walk ? [[PATH_STYLE.label, PATH_STYLE.color, false]] : []),
           ["Private way", "#4A4E54", true],
         ].map(([label, color, dashed]) => (

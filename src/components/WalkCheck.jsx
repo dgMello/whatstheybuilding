@@ -198,7 +198,7 @@ function PlaceField({ which, place, setPlace, picking, setPicking }) {
 }
 
 function Breakdown({ a }) {
-  const order = ["both", "one", "none", "path", "nodata", "highway"];
+  const order = ["both", "one", "none", "path", "trail", "nodata", "highway"];
   const parts = order.filter((k) => a.totals[k] > 0);
   return (
     <div>

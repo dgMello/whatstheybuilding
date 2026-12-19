@@ -11,11 +11,15 @@
 // Segments with the same street and the same sidewalk values are merged into
 // one feature, so a tap on the map highlights every stretch alike.
 
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { CITY, userAgent } from "./city.mjs";
 
 const OUT = new URL("../src/data/sidewalk-streets.json", import.meta.url);
 const TOTALS = new URL("../src/data/sidewalk-totals.json", import.meta.url);
+// Local corrections: streets that are really walking trails (shown as such,
+// not as missing sidewalks). Keyed by the street name as shown on the map.
+const OVERRIDES = new URL("../src/data/sidewalk-overrides.json", import.meta.url);
+const TRAILS = JSON.parse(await readFile(OVERRIDES, "utf8").catch(() => "{}")).trails || {};
 const LAYER = "https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/MapServer/0/query";
 const TOWN = CITY.massdotTownId; // MassDOT town id (the layer's City field)
 if (!TOWN) {
@@ -99,7 +103,8 @@ for (const f of features) {
     skipped++; // unnamed connectors, mostly highway pieces
     continue;
   }
-  const cov = classify(a);
+  const trail = TRAILS[title(a.St_Name)];
+  const cov = trail ? "trail" : classify(a);
   const l = side(a.Lt_Sidewlk), r = side(a.Rt_Sidewlk);
   const priv = a.Jurisdictn === "0";
   // Sidewalk on one side, other side not recorded.
@@ -108,7 +113,7 @@ for (const f of features) {
   const key = [a.St_Name, cov, l, r, priv, unknownSide].join("|");
   let g = groups.get(key);
   if (!g) {
-    g = { street: title(a.St_Name), cov, widths: [l, r], priv, unknownSide, arterial, miles: 0, lines: [] };
+    g = { street: title(a.St_Name), cov, note: trail, widths: [l, r], priv, unknownSide, arterial, miles: 0, lines: [] };
     groups.set(key, g);
   }
   g.arterial ||= arterial;
@@ -133,6 +138,7 @@ const segments = [...groups.values()]
     if (g.priv) out.priv = 1;
     if (g.unknownSide) out.unk = 1;
     if (g.arterial) out.art = 1;
+    if (g.note) out.note = g.note;
     out.lines = g.lines;
     return out;
   });
@@ -146,7 +152,8 @@ const totals = {
   one: sum((s) => !s.priv && s.cov === "one"),
   none: sum((s) => !s.priv && s.cov === "none"),
   nodata: sum((s) => !s.priv && s.cov === "nodata"),
-  private: sum((s) => s.priv && s.cov !== "highway"),
+  trail: sum((s) => s.cov === "trail"),
+  private: sum((s) => s.priv && s.cov !== "highway" && s.cov !== "trail"),
 };
 await writeFile(TOTALS, JSON.stringify(totals, null, 2) + "\n");
 console.log(
