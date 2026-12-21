@@ -23,7 +23,7 @@ export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & C
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
 // shows a banner warning that the information may be out of date.
-export const LAST_REVIEWED = "2026-12-14";
+export const LAST_REVIEWED = "2026-12-21";
 export const STALE_AFTER_DAYS = 60;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
