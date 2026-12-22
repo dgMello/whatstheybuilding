@@ -612,7 +612,10 @@ export default function PlowTracker() {
 
   const mapHeight = wide ? PANEL_HEIGHT : "50vh";
   const map = (
-    <MapErrorBoundary height={mapHeight} message="The map couldn't load. Street search still works.">
+    <MapErrorBoundary
+      height={mapHeight}
+      message={open ? "The map couldn't load. Street search still works." : "The map couldn't load."}
+    >
       <Suspense fallback={<MapPlaceholder height={mapHeight}>Loading map…</MapPlaceholder>}>
         <PlowMap
           sections={SECTIONS}

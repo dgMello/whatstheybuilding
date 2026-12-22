@@ -231,8 +231,9 @@ export const PARKS = [
     address: "75 Bedford Rd",
     amenities: ["playground", "splash pad", "courts", "trails"],
     about:
-      "New park being built in stages on the old Hurld School site. Plans call for shady gathering spaces, a playground, splash pad, basketball court, open lawn, and a restored stream, wetland and floodplain area.",
-    projects: [5],
+      "New park being built in stages on the old Hurld School site. The playground and walking path are open; plans for the rest call for shady gathering spaces, a splash pad, basketball court, open lawn, and a restored stream, wetland and floodplain area. Parts of the park are still closed for construction.",
+    hours: "Playground: weekdays 3pm to dusk; weekends dawn to dusk.",
+    projects: [15],
   },
   {
     id: "sisitzky-park",

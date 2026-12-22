@@ -43,8 +43,10 @@ export class MapErrorBoundary extends Component {
 
   render() {
     if (!this.state.failed) return this.props.children;
+    // A short notice, not a map-sized box: on phones the list sits below the
+    // map, and a tall empty box would push it off the screen.
     return (
-      <MapPlaceholder height={this.props.height}>
+      <MapPlaceholder height="auto">
         <div>
           {this.props.message || "The map couldn't load. The project list still works."}{" "}
           <button
