@@ -250,7 +250,9 @@ export default function App() {
             </p>
           )}
 
-          <nav style={{ display: "flex", gap: 2, marginTop: 16, overflowX: "auto" }}>
+          {/* Wraps onto a second row on very narrow phones, so no tab (About is
+              last) ends up hidden off-screen behind a sideways scroll. */}
+          <nav style={{ display: "flex", flexWrap: "wrap", gap: 2, marginTop: 16 }}>
             {TABS.map(([key, label]) => (
               <button
                 key={key}
