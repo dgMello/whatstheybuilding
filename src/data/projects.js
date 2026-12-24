@@ -23,7 +23,7 @@ export const CATEGORIES = ["All", "Roads & Bridges", "Water & Sewer", "Parks & C
 // every weekly update PR, including "checked, no changes" weeks, since merging
 // that PR is the confirmation. If it gets older than STALE_AFTER_DAYS, the site
 // shows a banner warning that the information may be out of date.
-export const LAST_REVIEWED = "2026-12-21";
+export const LAST_REVIEWED = "2026-12-22";
 export const STALE_AFTER_DAYS = 60;
 
 // Each project has `coords: [lat, lng]` for its map marker, or `coords: null`
@@ -43,8 +43,9 @@ export const PROJECTS = [
     location: "Water Treatment Plant",
     coords: [42.46403, -71.15383], // Horn Pond Water Treatment Plant — placed by hand on the map
     plain:
-      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025. The new treatment was expected to be fully running by fall 2026, a few months later than the original July target, but as of mid-November 2026 neither the city nor local news has announced that it's in use.",
+      "The city's biggest project: adding carbon filters to the Horn Pond water treatment plant to remove PFAS ('forever chemicals') from Woburn's drinking water. Under construction since March 2025. The new treatment was expected to be fully running by fall 2026, a few months later than the original July target. As of December 22, 2026, the city's project list still says construction is under way, and neither the city nor local news has announced that the new filters are in use. The city's November 2026 test came in at 16.1 parts per trillion, under the state limit of 20.",
     updates: [
+      { date: "Nov 2026", sort: 20261115, text: "City's November PFAS test: 16.1 parts per trillion (state limit 20); the third-quarter 2026 average was 17.0" },
       { date: "2026", sort: 20260701, text: "Plant manager says the new treatment should be fully operational by fall 2026" },
       { date: "Jan 2026", sort: 20260113, text: "New PFAS filters under construction at the plant" },
       { date: "Sep 2025", sort: 20250904, text: "City notice: PFAS slightly above the state limit in July–August; upgrade targeted for July 2026" },
@@ -54,6 +55,8 @@ export const PROJECTS = [
     links: [
       { label: "City: PFAS treatment plant site work begins (Mar 2025)", url: "https://woburnma.gov/news/2025/03/press-release-pfas-water-treatment-plant-site-work-begins/" },
       { label: "Daily Times Chronicle: plant expected to go live in the fall", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_69cd2d3d-9931-49b4-bf60-ed62f62df651.html" },
+      { label: "City: PFAS test results (updated monthly)", url: "https://woburnma.gov/government/water-department/pfas/" },
+      { label: "City: proposed and current construction projects (status)", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/" },
       { label: "City PFAS public notice (Sep 2025, PDF)", url: "https://woburnma.gov/wp-content/uploads/2025/09/Woburn-3347000-July-August-2025-PFAS6-Public-Education_Final_090425.pdf" },
     ],
     newsQuery: "Woburn water treatment plant PFAS",
@@ -90,15 +93,17 @@ export const PROJECTS = [
     location: "Cambridge Rd (Rte 3) at Bedford Rd & S. Bedford St (Burlington line)",
     coords: [42.48004, -71.18543], // Cambridge Rd (Rte 3) / Bedford Rd / S. Bedford St — placed by hand on the map
     plain:
-      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026. The start date is uncertain: local news has said work could begin before 2027, while a state report cited in March 2026 pointed to early 2027, with about two years of construction.",
+      "Rebuilding the busy Route 3 intersection on the Woburn–Burlington line with a new traffic signal, turn lanes, sidewalks, and bike lanes. The state legislature cleared the land rights in 2026, and MassDOT received the final (100%) design in September 2026. MassDOT's project page now lists construction beginning in autumn 2027, later than local news reports earlier in 2026 had suggested.",
     updates: [
-      { date: "Fall 2026", sort: 20261001, text: "Construction tentatively expected to begin before 2027" },
+      { date: "Sep 10, 2026", sort: 20260910, text: "MassDOT receives the final (100%) design; its project page lists construction beginning autumn 2027" },
+      { date: "Fall 2026", sort: 20261001, text: "Local news: construction tentatively expected to begin before 2027" },
       { date: "Mar 2026", sort: 20260326, text: "State report cited by Patch: construction to start in early 2027 and take about two years" },
       { date: "2026", sort: 20260601, text: "Legislature passes bill letting MassDOT take needed easements (Ch. 173, Acts of 2026)" },
       { date: "Mar 2024", sort: 20240327, text: "MassDOT design public hearing" },
     ],
     massdotProject: "608067",
     links: [
+      { label: "MassDOT project page (status and construction start)", url: "https://hwy.massdot.state.ma.us/ProjectInfo/Main.asp?ACTION=ViewProject&PROJECT_NO=608067" },
       { label: "Daily Times Chronicle: project could start before New Year", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_b8494cee-77db-4912-bc6c-f8595d4d4059.html" },
       { label: "Patch: construction to start early 2027 (Mar 2026)", url: "https://patch.com/massachusetts/woburn/dangerous-crossroads-headed-reroute-here-s-look" },
       { label: "Legislature passes easement bill", url: "https://richhaggerty.com/legislature-passes-bill-clearing-way-for-cambridge-road-intersection-reconstruction-in-woburn-and-burlington/" },
@@ -138,22 +143,14 @@ export const PROJECTS = [
     location: "Shaker Glen area",
     coords: [42.46617, -71.18088], // Shaker Glen — placed by hand on the map
     plain:
-      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan). Separately, a new park next door at the old Hurld School site (playground, splash pad, walking trails) has been under construction since January 2026. Its playground and walking path opened to the public on November 20, 2026, while other parts of the park are still being built; the city plans a grand opening in spring 2027 once the whole park is finished.",
+      "A flood-resilience and open-space project turning the Shaker Glen area into an environmental park — paths, wildlife habitat, flood storage, and restoring a brook diverted in the 1950s. Still in design and permitting (60% conceptual plan); the city lists it as a long-term project and hasn't announced a construction date. The new Hurld Park on Bedford Road, which used to be listed here, is now its own project.",
     updates: [
-      { date: "Nov 2026", sort: 20261125, text: "Recreation director says a grand opening is planned for spring 2027, when the whole Hurld Park is finished; a later phase will restore wetlands at the back of the site" },
-      { date: "Nov 20, 2026", sort: 20261120, text: "Hurld Park playground and walking path open to the public; parts of the park are still under construction, and it will close for a few days for final parking lot paving" },
-      { date: "Nov 2026", sort: 20261101, text: "Recreation dept. says a soft opening of the Hurld Park playground is possible in 2–3 weeks if it can be done safely; the rest of the park is still under construction" },
-      { date: "Jul 2026", sort: 20260713, text: "Bedford Road closed for a week (Jul 13–17) to finish drainage work for the adjacent Hurld Park" },
-      { date: "Jan 5, 2026", sort: 20260105, text: "Construction begins on the adjacent active-recreation park (done expected summer/fall 2026)" },
       { date: "2026", sort: 20260110, text: "In design and permitting; 60% conceptual plan" },
       { date: "Apr 2024", sort: 20240401, text: "Public meeting held; preliminary concepts shared" },
     ],
     links: [
       { label: "City project page", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/shaker-glen-environmental-park/" },
-      { label: "City: Hurld Park (playground opening Nov 20, 2026)", url: "https://woburnma.gov/government/recreation/hurld-park-vision/" },
-      { label: "Daily Times Chronicle: city opens new Hurld Park playground (Nov 2026)", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_905f1b8e-028e-41f6-9aeb-b8739adbc4b1.html" },
-      { label: "Daily Times Chronicle: city mulls soft opening of Hurld Park playground", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_d48a4262-72fb-4ffa-b29a-1fc695bae700.html" },
-      { label: "City DPW road work alerts (Hurld Park drainage closure, Jul 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
+      { label: "City: proposed and current construction projects (lists it as long-term)", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/" },
     ],
     newsQuery: "Woburn Shaker Glen",
     funding: "State design and construction grants",
@@ -195,12 +192,16 @@ export const PROJECTS = [
     coords: [42.5030, -71.1480], // center of the shaded area; North Woburn
     areaRadius: 900, // meters; no published route, so the map shades the general area
     plain:
-      "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year.",
+      "Repairing and relining the aging 'North Woburn Trunk' sewer line to cut groundwater leaking into the system — which lowers what Woburn pays the MWRA every year. The 2023 plan was to reline the southern section in 2024 and study the northern section first. No newer public update from the city or the MWRA has turned up since.",
     updates: [
+      { date: "2023", sort: 20230801, text: "MWRA approves sewer-repair aid: design and relining of the southern section planned for 2024, and a study of the northern section" },
       { date: "FY25", sort: 20250101, text: "Construction phase begins" },
       { date: "FY24", sort: 20240115, text: "Design work completed" },
     ],
-    links: [],
+    links: [
+      { label: "MWRA sewer-repair aid report, Woburn project details (Aug 2024, PDF)", url: "https://www.mwra.com/media/file/infinf24.pdf" },
+      { label: "City Capital Improvement Plan FY24–FY28 (PDF)", url: "https://woburnma.gov/wp-content/uploads/2024/02/Woburn-Capital-Improvement-Plan-Projects-FY24-FY28.pdf" },
+    ],
     newsQuery: "North Woburn sewer",
     funding: "MWRA grants + interest-free loans",
   },
@@ -213,7 +214,7 @@ export const PROJECTS = [
     location: "Citywide",
     coords: null, // citywide
     plain:
-      "This year's road repaving and sidewalk replacement program, paid for with state Chapter 90 road money plus city funds, including new ADA-compliant curb ramps.",
+      "This year's road repaving and sidewalk replacement program, paid for with state Chapter 90 road money plus city funds, including new ADA-compliant curb ramps. The city's road work alerts haven't posted a new paving notice since the fall round started on September 28, 2026.",
     updates: [
       { date: "Sep 28, 2026", sort: 20260928, text: "Milling and repaving scheduled to start on 13 streets, including parts of Bedford Rd, Lawrence St, Mishawum Rd, and North Maple St" },
       { date: "Aug 2026", sort: 20260819, text: "Repaving scheduled on Russell St, New Boston St (Merrimac to Presidential), and Pento Rd" },
@@ -234,9 +235,12 @@ export const PROJECTS = [
     location: "Citywide",
     coords: null, // citywide
     plain:
-      "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. Field work resumes Spring 2026.",
-    updates: [{ date: "Spring 2026", sort: 20260401, text: "Work resumes after winter pause" }],
-    links: [],
+      "Ongoing drainage and stormwater upgrades required under the federal MS4 permit — catch basins, outfalls, and water-quality work. The city said field work would resume in spring 2026 and hasn't posted an update on this year's work since.",
+    updates: [{ date: "Spring 2026", sort: 20260401, text: "City says field work resumes after the winter pause" }],
+    links: [
+      { label: "City: stormwater management", url: "https://woburnma.gov/government/engineering/stormwater/" },
+      { label: "City: proposed and current construction projects (status)", url: "https://woburnma.gov/government/engineering/proposed-municipal-projects/" },
+    ],
     newsQuery: "Woburn stormwater drainage",
     funding: "City operating + capital funds",
   },
@@ -316,7 +320,7 @@ export const PROJECTS = [
     location: "Presidential Way at New Boston St / Woburn St (near the Wilmington line)",
     coords: [42.52456, -71.14811], // Presidential Way at New Boston St — placed by hand by the owner
     plain:
-      "Rebuilding the intersection where Presidential Way meets New Boston Street in North Woburn: road improvements, new sidewalks and wheelchair-accessible curb ramps, and groundwork for a future traffic signal. The city is taking construction bids; no start date has been announced.",
+      "Rebuilding the intersection where Presidential Way meets New Boston Street in North Woburn: road improvements, new sidewalks and wheelchair-accessible curb ramps, and groundwork for a future traffic signal. The city re-advertised the construction contract with bids due November 19, 2026. As of December 22, the city's bid page still lists it as open and hasn't named a contractor, and no start date has been announced.",
     updates: [
       { date: "Nov 3, 2026", sort: 20261103, text: "City re-advertises the construction contract; bids due Nov 19" },
       { date: "Aug 12, 2026", sort: 20260812, text: "City advertises the construction contract for bids" },
@@ -349,6 +353,33 @@ export const PROJECTS = [
     ],
     newsQuery: "Woburn Library Park playground",
     funding: "State PARC grant (rest not yet identified)",
+  },
+  {
+    id: 15,
+    name: "Hurld Park",
+    agency: "City Recreation",
+    category: "Parks & Climate",
+    phase: 2,
+    location: "75 Bedford Rd (old Hurld School site)",
+    coords: [42.485, -71.1681], // same pin as the Hurld Park entry in parks.js
+    plain:
+      "A new park being built in stages on the old Hurld School site: a playground, splash pad, walking trails, open lawn, and later a restored stream and wetland. The playground and walking path opened on November 20, 2026, while the rest of the first phase is still being built. The city plans a grand opening in spring 2027 once the first phase is finished.",
+    updates: [
+      { date: "Nov 20, 2026", sort: 20261120, text: "Playground and walking path open to the public (weekdays 3 PM to dusk, weekends dawn to dusk). Other parts are still under construction, and the park will close for a few days for final parking lot paving. The recreation director says a grand opening is planned for spring 2027; a later phase will restore wetlands at the back of the site" },
+      { date: "Nov 2026", sort: 20261101, text: "Recreation dept. says a soft opening of the playground is possible in 2–3 weeks if it can be done safely; the rest of the park is still under construction" },
+      { date: "Jul 2026", sort: 20260713, text: "Bedford Road closed for a week (Jul 13–17) to finish drainage work for the park" },
+      { date: "Jan 13, 2026", sort: 20260113, text: "Public update meeting: open lawn and trail work planned from fall 2026 to June 2027, with the first phase finished by June 2027" },
+      { date: "Jan 5, 2026", sort: 20260105, text: "Construction begins on the first phase (playground and active-recreation park)" },
+    ],
+    links: [
+      { label: "City: Hurld Park (playground opening and hours)", url: "https://woburnma.gov/government/recreation/hurld-park-vision/" },
+      { label: "Daily Times Chronicle: city opens new Hurld Park playground (Nov 2026)", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_905f1b8e-028e-41f6-9aeb-b8739adbc4b1.html" },
+      { label: "Daily Times Chronicle: city mulls soft opening of Hurld Park playground", url: "https://homenewshere.com/daily_times_chronicle/news/woburn/article_d48a4262-72fb-4ffa-b29a-1fc695bae700.html" },
+      { label: "Public update meeting slides (Jan 13, 2026, PDF)", url: "https://woburnma.gov/wp-content/uploads/2021/04/260113_WoburnHurldPark_PublicMtg5_Final.pdf" },
+      { label: "City DPW road work alerts (Hurld Park drainage closure, Jul 2026)", url: "https://woburnma.gov/government/public-works/street-sweeping/" },
+    ],
+    newsQuery: "Woburn Hurld Park",
+    funding: "State MEMA grants for design and the wetland phase (other sources not confirmed)",
   },
 ];
 

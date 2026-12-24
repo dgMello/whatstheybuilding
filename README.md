@@ -56,7 +56,9 @@ on, tokens), plus the data files in `src/data/`. To make a site for your town:
 
 Tabs can be turned off one by one in `features` in `src/city.config.js`. The
 page title and social preview text in `index.html` are filled in from the
-config at build time.
+config at build time. The browser icon and social share picture are files in
+`public/` (`favicon.svg`, `apple-touch-icon.png`, `og-image.png`, 1200x630);
+the share picture shows Woburn's name, so replace it with your town's.
 
 Please keep the "independent site, not run by the City/Town" wording, and
 let us know at info@woburnworks.com when your town's site is up.
