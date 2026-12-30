@@ -1,4 +1,20 @@
 {
-  "generated": null,
-  "basins": []
+  "generated": "2026-12-30",
+  "basins": [
+    {
+      "huc10": "0109000105",
+      "name": "Mystic River",
+      "percent": 98.5
+    },
+    {
+      "huc10": "0107000613",
+      "name": "Shawsheen River",
+      "percent": 0.8
+    },
+    {
+      "huc10": "0109000102",
+      "name": "Ipswich River",
+      "percent": 0.7
+    }
+  ]
 }
