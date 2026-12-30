@@ -1,6 +1,7 @@
 import { SITE_HOST, condensed } from "./shared.jsx";
 import { UpdatesFeed } from "./panels.jsx";
 import SIDEWALK_TOTALS from "../data/sidewalk-totals.json";
+import { BASINS, fmtShare } from "../data/watershed.js";
 import { CITY, GOV_SHORT, joinList } from "../city.config.js";
 
 // The landing page: one card per section, then the newest project updates.
@@ -86,6 +87,15 @@ export default function HomeTab({ stats, storm, features, onGo, onJump }) {
       about="Which streets have a sidewalk on both sides, one side, or none, from state records. Check a walk to any school or address."
       cta="See the sidewalk map"
       onClick={() => onGo("sidewalks")}
+    />,
+    features.watershed && <SectionCard
+      key="watershed"
+      accent="#2B7A9B"
+      title="Watershed"
+      big={`${fmtShare(BASINS[0].percent)} drains to the ${BASINS[0].name}`}
+      about="Type your address to see which river the rain on your street ends up in, and follow the brooks and ponds on the way."
+      cta="See where your street drains"
+      onClick={() => onGo("watershed")}
     />,
     features.snow && snow,
   ].filter(Boolean);

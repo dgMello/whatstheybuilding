@@ -220,7 +220,7 @@ set("zoom", zoom);
 set("bbox", js(bbox).replace(/,/g, ", "));
 set("osmBoundary", Number(town.osm_id));
 set("massdotTownId", js(massdotTownId));
-set("features", `{ parks: ${features.parks}, sidewalks: ${features.sidewalks}, snow: ${features.snow} }`);
+set("features", `{ parks: ${features.parks}, sidewalks: ${features.sidewalks}, watershed: true, snow: ${features.snow} }`);
 set("plowApiUrl", '""');
 set("mapboxToken", js(mapboxToken));
 set("goatcounter", js(goatcounter));
@@ -265,6 +265,12 @@ await writeFile(src("data/streets.json"), JSON.stringify({ ...empty, source: "©
 await writeFile(src("data/park-outlines.json"), JSON.stringify({ ...empty, source: "© OpenStreetMap contributors (ODbL)", outlines: {} }));
 await writeFile(src("data/sidewalk-streets.json"), JSON.stringify({ ...empty, source: "MassDOT Road Inventory (public domain)", segments: [] }));
 await writeFile(src("data/sidewalk-totals.json"), JSON.stringify({ ...empty, both: 0, one: 0, none: 0, nodata: 0, trail: 0, private: 0 }, null, 2) + "\n");
+await writeFile(src("data/watershed.json"), JSON.stringify({ generated: null, source: "", town: [], areas: [], streams: [], ponds: [] }));
+await writeFile(src("data/watershed-totals.json"), JSON.stringify({ generated: null, basins: [] }, null, 2) + "\n");
+await writeFile(
+  src("data/watershed-notes.json"),
+  JSON.stringify({ about: "Hand-written notes for the Watershed tab. basins: 10-digit USGS code -> where its water goes. waters: OpenStreetMap name -> { note, projects? }.", basins: {}, waters: {}, links: [] }, null, 2) + "\n"
+);
 // The old town's hand corrections don't apply to the new one.
 await writeFile(
   src("data/sidewalk-overrides.json"),
@@ -280,6 +286,7 @@ const run = (script) => {
 run("fetch-streets.mjs");
 run("fetch-park-outlines.mjs");
 if (features.sidewalks) run("fetch-sidewalks.mjs");
+run("fetch-watershed.mjs");
 
 console.log(`
 Done: ${siteName} for ${name}, ${state}.

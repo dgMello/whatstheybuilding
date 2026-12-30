@@ -109,6 +109,12 @@ export function AboutTab() {
           look up addresses. {CITY.siteName} doesn't store them or count where you walk, only that a walk was checked.
         </p>
       )}
+      {CITY.features.watershed && (
+        <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: "0 0 14px" }}>
+          An address you type on the Watershed page goes to Mapbox to be looked up. {CITY.siteName} doesn't store it
+          or count which places you check, only that one was checked.
+        </p>
+      )}
       <SectionLabel>Contact</SectionLabel>
       <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "#4A4E54", margin: 0 }}>
         Spot a mistake, or know about a project we're missing? Email{" "}

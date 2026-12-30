@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "streets": "node scripts/fetch-streets.mjs",
     "parks": "node scripts/fetch-park-outlines.mjs",
-    "sidewalks": "node scripts/fetch-sidewalks.mjs"
+    "sidewalks": "node scripts/fetch-sidewalks.mjs",
+    "watershed": "node scripts/fetch-watershed.mjs"
   },
   "dependencies": {
     "mapbox-gl": "^3.37.1",

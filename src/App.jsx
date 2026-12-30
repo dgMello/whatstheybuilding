@@ -8,6 +8,7 @@ import HomeTab from "./components/HomeTab.jsx";
 import { useStorm } from "./components/useStorm.js";
 import { PARKS } from "./data/parks.js";
 import SIDEWALK_TOTALS from "./data/sidewalk-totals.json";
+import { BASINS, fmtShare } from "./data/watershed.js";
 import { CITY, FEATURE_NOUNS, GOV_SHORT, PLACE, joinList } from "./city.config.js";
 
 // Parse "YYYY-MM-DD" as a local date (new Date("YYYY-MM-DD") is UTC midnight,
@@ -15,20 +16,22 @@ import { CITY, FEATURE_NOUNS, GOV_SHORT, PLACE, joinList } from "./city.config.j
 const [ry, rm, rd] = LAST_REVIEWED.split("-").map(Number);
 const reviewedDate = new Date(ry, rm - 1, rd);
 const reviewedLabel = reviewedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-const { features } = CITY;
+// The Watershed tab also waits for its data (npm run watershed).
+const features = { ...CITY.features, watershed: !!CITY.features.watershed && BASINS.length > 0 };
 
 // The plow tracker (and its street list) loads only when someone opens the tab.
 const PlowTracker = lazy(() => import("./components/PlowTracker.jsx"));
 const ParksTab = lazy(() => import("./components/ParksTab.jsx"));
 const SidewalksTab = lazy(() => import("./components/SidewalksTab.jsx"));
+const WatershedTab = lazy(() => import("./components/WatershedTab.jsx"));
 
 // Each tab has a link (Home has none): <domain>/#snow opens the Snow
 // tab, so it can be bookmarked for the next storm. #updates is the Projects
 // tab's Updates view (it used to be its own tab, so old links keep working).
-const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", sidewalks: "sidewalks", snow: "plow", about: "about" };
+const TAB_HASHES = { projects: "projects", updates: "projects", parks: "parks", sidewalks: "sidewalks", watershed: "watershed", snow: "plow", about: "about" };
 const hashName = () => window.location.hash.slice(1);
 // Tabs for features turned off in city.config.js don't exist.
-const TAB_ON = { home: true, projects: true, parks: features.parks, sidewalks: features.sidewalks, plow: features.snow, about: true };
+const TAB_ON = { home: true, projects: true, parks: features.parks, sidewalks: features.sidewalks, watershed: features.watershed, plow: features.snow, about: true };
 const tabFromHash = () => {
   const t = TAB_HASHES[hashName()];
   return t && TAB_ON[t] ? t : "home";
@@ -98,7 +101,7 @@ export default function App() {
   );
 
   // The map view gets a wider layout so the map and sidebar fit side by side.
-  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "sidewalks" || tab === "home" ? 1180 : 640;
+  const width = (tab === "projects" && view === "map") || tab === "plow" || tab === "parks" || tab === "sidewalks" || tab === "watershed" || tab === "home" ? 1180 : 640;
 
   const active = PROJECTS.filter((p) => p.phase === 2).length;
   const complete = PROJECTS.filter((p) => p.phase === 3).length;
@@ -111,6 +114,7 @@ export default function App() {
     ["projects", "Projects"],
     ["parks", "Parks"],
     ["sidewalks", "Sidewalks"],
+    ["watershed", "Watershed"],
     ["plow", "❄ Snow"],
     ["about", "About"],
   ].filter(([key]) => TAB_ON[key]);
@@ -148,6 +152,10 @@ export default function App() {
     sidewalks: {
       text: `Which ${CITY.name} streets have sidewalks on both sides, one side, or none`,
       stats: [noSidewalk],
+    },
+    watershed: {
+      text: `Where the rain that falls on ${CITY.name} goes`,
+      stats: BASINS.length ? [[fmtShare(BASINS[0].percent), `drains to the ${BASINS[0].name}`]] : [],
     },
     plow: {
       text: "Neighbors report which streets are plowed, block by block, during winter storms",
@@ -428,6 +436,12 @@ export default function App() {
         {tab === "sidewalks" && (
           <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
             <SidewalksTab />
+          </Suspense>
+        )}
+
+        {tab === "watershed" && (
+          <Suspense fallback={<p style={{ fontSize: 14, color: "#6B6F76" }}>Loading…</p>}>
+            <WatershedTab onJumpProject={jumpToProject} />
           </Suspense>
         )}
 
