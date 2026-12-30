@@ -1,0 +1,20 @@
+{
+  "about": "Hand-written notes for the Watershed tab. basins: 10-digit USGS code -> where its water goes. waters: OpenStreetMap name -> one line, plus optional PROJECTS ids. Cleared by npm run setup.",
+  "basins": {
+    "0109000105": "Runs to the Aberjona River, through the Mystic Lakes and down the Mystic River to Boston Harbor.",
+    "0109000102": "Runs north through Wilmington to the Ipswich River, which reaches the ocean at Ipswich.",
+    "0107000613": "Runs northwest to the Shawsheen River, then the Merrimack River, which reaches the ocean at Newburyport."
+  },
+  "waters": {
+    "Aberjona River": { "note": "The main river on the east side of the city. It flows south through Winchester into Upper Mystic Lake." },
+    "Horn Pond": { "note": "Fed by Fowle Brook and Cummings Brook. It drains out through Horn Pond Brook toward Winchester.", "projects": [6] },
+    "Horn Pond Brook": { "note": "Carries water from Horn Pond into Winchester, on its way to the Aberjona River." },
+    "Fowle Brook": { "note": "One of the two main brooks feeding Horn Pond." },
+    "Cummings Brook": { "note": "One of the two main brooks feeding Horn Pond." }
+  },
+  "links": [
+    { "label": "City: where storm drains go and how to keep them clean", "url": "https://woburnma.gov/government/engineering/stormwater/" },
+    { "label": "Mystic River Watershed Association", "url": "https://mysticriver.org/" },
+    { "label": "EPA: Mystic River water quality report cards", "url": "https://www.epa.gov/mysticriver/mystic-river-watershed-report-cards" }
+  ]
+}

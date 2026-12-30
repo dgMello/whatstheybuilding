@@ -37,7 +37,7 @@ export const CITY = {
   massdotTownId: 347,
 
   // Which tabs the site shows.
-  features: { projects: true, parks: true, sidewalks: true, snow: true },
+  features: { projects: true, parks: true, sidewalks: true, watershed: true, snow: true },
 
   // Snow plow tracker API (the ApiUrl output of infra/plow-api.yaml, with its
   // trailing slash). Empty: the Snow tab shows the street map and says
